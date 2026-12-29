@@ -528,7 +528,7 @@ git push -u origin  __BranchName__  #// 準備で作ったブランチの名前<
 
 <h2 id="person">人がする手順</h2>
 
-<p>Sandbako のリポジトリを管理する人が、AI が出したプルリクを受けてする手順です。プルリクを取り込む操作は、2026-12-26 に行いました。リリースを作る操作と、記事を直す操作は、試していません（推測）。</p>
+<p>Sandbako のリポジトリを管理する人が、AI が出したプルリクを受けてする手順です。プルリクを取り込む操作は、作り直す前のリポジトリで、2026-12-26 から 2026-12-27 に行いました。リリースを作る操作と、記事を直す操作は、試していません（推測）。</p>
 
 <h3 id="release-step5">5. リリースを出す</h3>
 
@@ -726,17 +726,20 @@ git push -u origin  __BranchName__  #// 準備で作ったブランチの名前<
 
 <h2 id="repository-settings">リポジトリの設定</h2>
 
-<p>AI がプルリクを出すだけで、main ブランチを直接は変えられないようにするための設定です。2026-12-26 に、リポジトリを管理する人が行いました。</p>
+<p>AI がプルリクを出すだけで、main ブランチを直接は変えられないようにするための設定です。リポジトリを管理する人が行います。今の設定は、2026-12-29 に、リポジトリを作り直した後に行ったものです（最初の設定は 2026-12-26）。</p>
+
+<p>リポジトリを削除して作り直すと、ここに書いた設定は引き継がれません。公開の設定、ルールセット、GitHub Pages を、もう一度 設定します。</p>
 
 <ul>
     <li><strong>公開の設定:</strong> Public（公開）です。無料のプランでは、非公開のリポジトリに、次のルールセットを付けられないためです。</li>
-    <li><strong>ルールセット:</strong> main ブランチを対象にして、「Require a pull request before merging」をオンにします。承認の数は 0 です。迂回できる人の一覧（Bypass list）は、空にします。Enforcement status は Active にします。効いているルールセットは、<code>https://github.com/Takakiriy/Sandbako/rules</code> で見られます。</li>
-    <li><strong>AI の接続:</strong> Claude の設定の GitHub のコネクターで、このリポジトリを連携します。AI は、ブランチを push できます。</li>
-    <li><strong>GitHub Actions:</strong> ワークフロー .github/workflows/Automated_tests.yml が、プルリクのたびに、自動テストを実行します。ワークフローに与える権限は、リポジトリを読むことだけです。2026-12-28 に足しました。</li>
+    <li><strong>ルールセット:</strong> main ブランチを対象にして、「Require a pull request before merging」をオンにします。承認の数は 0 です。迂回できる人の一覧（Bypass list）は、空にします。Enforcement status は Active にします。今のルールセットには、ブランチの削除の禁止と、強制 push の禁止も入っています。そのため、main の履歴を書き換えるには、ルールセットを外すか、リポジトリを作り直す必要があります。効いているルールセットは、<code>https://github.com/Takakiriy/Sandbako/rules</code> で見られます。AI は、GitHub の API（<code>gh api repos/Takakiriy/Sandbako/rulesets</code>）で、設定を読めます。</li>
+    <li><strong>AI の接続:</strong> 2つをつなぎます。1つ目は、Claude の設定の GitHub のコネクターで、GitHub のアカウントを Claude につなぐことです。2つ目は、GitHub の側に Claude GitHub App（Claude にリポジトリを読み書きさせるための、GitHub のアプリ）を入れることです。入れるときに「Only select repositories」で、このリポジトリだけを選んであります。公開のリポジトリなので、Claude GitHub App が無くても読めますが、push は断られます（2026-12-29 に試した。断りの文は「Claude doesn't have GitHub access to …」で、HTTP の 403）。入れた後は、AI が、ブランチを push して、プルリクを出せます。</li>
+    <li><strong>AI が書き込めるかの確かめ方:</strong> AI に <code>git push --dry-run  origin  HEAD:refs/heads/__TestBranch__</code> を実行してもらいます（__TestBranch__ は、リポジトリに無いブランチの名前）。<code>--dry-run</code> なので、何も送りません。断られなければ、書き込めます。この方法で分かるのは、接続の許可だけです。ルールセットは、実際に送ったときにしか働かないので、この方法では確かめられません。</li>
+    <li><strong>GitHub Actions:</strong> ワークフロー .github/workflows/Automated_tests.yml が、プルリクのたびに、自動テストを実行します。ワークフローに与える権限は、リポジトリを読むことだけです。2026-12-28 に足しました。ワークフローのファイルがリポジトリに入っていれば動くので、リポジトリを作り直した後に、設定は要りません。</li>
     <li><strong>GitHub Pages:</strong> Settings の Pages で、Source を「Deploy from a branch」、Branch を main と / (root) にしてあります。main ブランチの中身が、<code>https://takakiriy.github.io/Sandbako/</code> の下で、https のページとして開けます。main に取り込むと、ページも自動で新しくなります。サンプルのページの URL は、README.md に書いてあります。URL には、版の番号を入れていません。新しい版を main に取り込むと、同じ URL のページが、新しい版に変わります。</li>
     <li><strong>プルリクの出し方:</strong> 作業用のブランチを 1つ作り、直しは、内容ごとのコミットとして積みます。プルリクは、まとまりがついたときに 1つだけ出します。目安は、人が「出して」と言ったとき、main に入れないと先へ進めないとき、その日の作業が終わるときです。1つ直すたびにプルリクを出すと、取り込む手間が増えるためです。取り込んだ後のブランチは、人がブラウザーで消します（AI の接続からは、ブランチを消せません）。</li>
     <li><strong>コミット メッセージ:</strong> 日本語を書き、次の行に英語を書きます。プルリクのタイトルと説明は、日本語で書きます。</li>
-    <li><strong>コミットの作者:</strong> 人のコミットは Takakiri、AI のコミットは Claude の名前で記録されます。</li>
+    <li><strong>コミットの作者:</strong> 人のコミットは Takakiri、AI のコミットは Claude の名前で記録されます。人が新しい作業用のフォルダーでコミットするときは、先に <code>git config --local  user.name</code> と <code>git config --local  user.email</code> で、そのフォルダーの作者を設定します。PC 全体の設定が仮の名前（Your Name）のままだと、その名前で記録されるためです。</li>
 </ul>
 
 <h2 id="first-release">最初の公開（3.0）のときだけすること</h2>
@@ -754,6 +757,7 @@ git push -u origin  __BranchName__  #// 準備で作ったブランチの名前<
 
 <ul>
     <li><strong>済んだこと（2026-12-26）:</strong> リポジトリを作った。README.md を書いた。テンプレートの【チェックの手順】のコメントに、リポジトリの名前（Takakiriy/Sandbako）と、記事の題名「AI 製アプリにパスワードを入れて大丈夫？ Sandbako で閉じ込める」を足した。サンプルのページを、GitHub Pages で公開した。</li>
+    <li><strong>済んだこと（2026-12-29）:</strong> リポジトリを削除して、作り直した。main ブランチの履歴は、3.0 のファイルを入れた最初のコミット 1つから始まる。前の版（2.7）のファイルは、ブランチ version_2 に入れた。前のリポジトリのプルリク（#1〜#5）と、GitHub Actions の実行の記録は、残っていない。直した内容は、history.md と、この資料に書いてある。リポジトリの設定（ルールセット、GitHub Pages、Claude GitHub App）を、やり直した。</li>
     <li><strong>実物のブラウザーで確かめる（人）:</strong> Edge と Firefox、Safari でのアドオンと戻るボタン、iPhone での 🛜 の表示、Edge と Firefox で制限環境を作れるか。手順と、これまでの結果は、フォルダー test の、手動テストの手順 Sandbako_manual_test.md にあります。直すところが見つかれば、AI が直してプルリクを出す。</li>
     <li><strong>最初のリリースを出す（人）:</strong> 手順5 のとおり。リリースの番号は 3.0。</li>
     <li><strong>README.md に、記事へのリンクを入れる（AI）:</strong> 記事の URL が決まってから。記事は、偽物のリポジトリと見分ける方法として、「本物のリポジトリは、この記事と互いにリンクしている」と書いているためです。README.md はリリースに添付しないので、直しても、記事の値は変わりません。</li>
@@ -771,8 +775,9 @@ git push -u origin  __BranchName__  #// 準備で作ったブランチの名前<
 
 <ul>
     <li>AI がする手順（1〜4）は、2026-12-24 に、開発の作業環境（Linux、Python 3.13）で実際に行いました。2026-12-28 に、版ごとのフォルダーをやめました。その後のフォルダーで、build_all.sh と自動テスト（test_checks.py）が動くこと、作られたファイルと記事に載せる値が、構成を変える前と同じことを確かめました。自動テストは、GitHub Actions の Ubuntu で、Chromium、Firefox、WebKit の 3つで動かしています。版の番号を増やす作業（3.1 を作る）は、試していません。Windows と Mac では試していません。</li>
-    <li>人がする手順（5〜7）のうち、プルリクを取り込む操作は、2026-12-26 に行いました。リリースを作る操作と、記事を直す操作は、試していません。</li>
-    <li>AI がする手順の、リポジトリを取り出す、ブランチを作る、push する操作は、2026-12-26 に行いました。</li>
+    <li>人がする手順（5〜7）のうち、プルリクを取り込む操作は、作り直す前のリポジトリで、2026-12-26 から 2026-12-27 に行いました。リリースを作る操作と、記事を直す操作は、試していません。</li>
+    <li>AI がする手順の、リポジトリを取り出す、ブランチを作る、push する操作は、2026-12-26 に行いました。作り直した後のリポジトリでは、2026-12-29 に、この資料を直すプルリクで行いました。</li>
+    <li>作り直した後のリポジトリで、作るスクリプト build_all.sh を実行し、作られたファイルが 1つも変わらないことと、記事に載せる値が同じことを、2026-12-29 に確かめました。ルールセットの設定は、GitHub の API で読んで確かめました。main へ直接 push して断られることは、試していません。</li>
     <li>Python のスクリプトの説明は、2026-12-24 の時点の、開発の作業環境にあるスクリプトを読んで書きました。</li>
     <li>検査スクリプトが標準ライブラリだけで動くことは、スクリプトの import の行を見て確かめました。Python 3 の古い版で動くかは、試していません（推測では動きます。古い版の Python で実行すれば確かめられます）。</li>
 </ul>
