@@ -700,7 +700,7 @@ git push -u origin  __BranchName__  #// 準備で作ったブランチの名前<
         build_link_test.py
         comment_language.py
     <span class="ref-target" data-ref="test">test/</span>
-        Sandbako_manual_test.md  （手動テストの手順。人が、実物のブラウザーで確かめる。手順は、章ごとの YAML で書いてある。GitHub Pages が HTML に変えたものを、https://takakiriy.github.io/Sandbako/test/Sandbako_manual_test.html で読む）
+        Sandbako_manual_test.md  （手動テストの手順。人が、実物のブラウザーで確かめる。手順は、章ごとの YAML で書いてある）
         Page_reading_test_extension/  （手で書く。手動テストの手順の 手順14 で使う、試験用の拡張機能。manifest.json と read_page.js）
         test_apps/  （作られる。試験用のアプリ 6個）
         test_scripts/  （試すスクリプト。画面を出さないブラウザーで確かめる）
@@ -716,7 +716,7 @@ git push -u origin  __BranchName__  #// 準備で作ったブランチの名前<
     <li>前の版: リポジトリのフォルダーには、今の版のファイルだけがあります。前の版は、その版のリリース（添付したファイルと、タグ）で見ます。3.0 より前の版（2.7）は、リリースが無いので、ブランチ version_2 に置いてあります。</li>
     <li><span class="ref" data-ref="samples">samples/</span>：サンプルのアプリです。GitHub Pages で、https のページとして公開しています。サンプルは 3つあります。パスワード生成アプリ、Sandbako を付けていないパスワード生成アプリ（Password_generator_without_Sandbako_Japanese.html。記事の「AI に Sandbako を付けてもらう」の手順を、読者が試すために使う。作るスクリプト build_plain_password.py が、パスワード生成アプリの template の中身から作る）、値を外へ送ろうとするアプリ（Leak_test_app_Japanese.html。記事が、ブラウザーが止めることを読者に見せるために使う）です。値を外へ送ろうとするアプリは、アプリの部分をこのファイルで直接直します。安全性モジュールの部分は、作るスクリプト build_leak_test.py が、テンプレートのものに貼り替えます。</li>
     <li><span class="ref" data-ref="build">build_scripts/</span>：手順1 で使う、作るスクリプトです。</li>
-    <li><span class="ref" data-ref="test">test/</span>：テストに使うものです。手順1 で使う、試すスクリプト（フォルダー test/test_scripts）と、試験用のアプリ（フォルダー test/test_apps）があります。画面の無い Chromium では試せないこと（Edge、Firefox、Safari での動きと、ブラウザーの設定）を、人が実物のブラウザーで確かめる、手動テストの手順（Sandbako_manual_test.md）も、ここにあります。</li>
+    <li><span class="ref" data-ref="test">test/</span>：テストに使うものです。手順1 で使う、試すスクリプト（フォルダー test/test_scripts）と、試験用のアプリ（フォルダー test/test_apps）があります。画面の無い Chromium では試せないこと（Edge、Firefox、Safari での動きと、ブラウザーの設定）を、人が実物のブラウザーで確かめる、手動テストの手順（Sandbako_manual_test.md）も、ここにあります。手動テストの手順は、3つの方法で読めます。GitHub Pages が HTML に変えたページ（<code>https://takakiriy.github.io/Sandbako/test/Sandbako_manual_test.html</code>）は、ブラウザーだけで読めます。VSCode のプレビューは、本文と表が読みやすい表示です。ただし、YAML は、項目名と値が同じ色になるので、見分けにくくなります。YAML を読むときは、VSCode のエディターで開くのが向いています。項目名に色が付き、枝を折りたためるためです。</li>
     <li><span class="ref" data-ref="license">LICENSE.txt</span>：MIT ライセンスの文です。著作権の表示の名前は Takakiri です。GitHub は、この名前のファイルからライセンスを見分けます（書き手の知識による。リポジトリを作ったときに、ページの表示で確かめます）。同じ文を、テンプレートの head の塊のコメント、アドオンの塊の先頭、検査スクリプトの先頭にも入れてあります。テンプレートはアプリのファイルの中にコピーされるので、アプリのファイルに著作権の表示が残り、アプリを作る人がライセンスの条件を守れるようにするためです。表示の文を変えるときは、LICENSE.txt、テンプレートを作るスクリプト build_templates.py、アドオンを作る 4つのスクリプト、safety_check.py を直します。</li>
     <li><span class="ref" data-ref="history">history.md</span>：変更の履歴です。手順2 で書きます。</li>
     <li><span class="ref" data-ref="design">Sandbako_design.md</span>：仕組みと設計の理由です。読むのは、値が外へ出ないことを自分で確かめたい人です。記事は、技術的な仕組みをこのファイルに任せて、案内だけをしています。安全性モジュールの仕組みを変えたときは、このファイルも直します。</li>

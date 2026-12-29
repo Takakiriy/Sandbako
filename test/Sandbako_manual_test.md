@@ -380,8 +380,8 @@
 自動テストが通っていることを見ます:
     #// 自動テストが通っていないと、手動テストで起きたことの原因が、
     #// 分けられません
-    メニュー: https://github.com/Takakiriy/Sandbako/actions
-        >> Automated tests（一覧の一番上の実行）
+    メニュー: https://github.com/Takakiriy/Sandbako/actions >>
+        Automated tests（一覧の一番上の実行）
     確認:
         -   build に、緑の印が付いています
         -   test (chromium) に、緑の印が付いています
@@ -392,8 +392,8 @@
         報告書に書きます: NG の行
             #// 「NG」から始まる行。合わなかった判定です
     確かめたいブランチの実行が、一覧に無い場合:
-        メニュー: Automated tests（左）>> Run workflow（右）
-            >>（ブランチを選ぶ）>> Run workflow ボタン
+        メニュー: Automated tests（左）>> Run workflow（右）>>
+            （ブランチを選ぶ）>> Run workflow ボタン
 ```
 
 ## 手順2: コピーした値を、ほかのアプリへ貼り付ける
@@ -408,8 +408,8 @@
             #// Chrome と Edge では行いません。
             #// 自動テストがクリップボードを読めるのが、
             #// Chromium だけのためです
-    メニュー: https://takakiriy.github.io/Sandbako/samples/Password_generator_Japanese.html
-        >> コピー ボタン
+    メニュー: https://takakiriy.github.io/Sandbako/samples/Password_generator_Japanese.html >>
+        コピー ボタン
     貼り付けます: （メモ帳などの、ほかのアプリ）>>（貼り付け）
     確認: （画面に出ているパスワードと同じ文字が、貼り付きます）
     報告書に書きます: 貼り付いたか  #// 貼り付いたかどうか
@@ -432,9 +432,9 @@
             操作: （マウスのホイールを、速く回す）
             確認: （青い道具の行と、下端の青い帯が、震えたり、遅れて付いてきたりしません）
         帯の左の空いている部分を見ます:
-            操作: このファイルの安全性（右上）
-                >>（その左の空いている部分を見る）
-                >>（そこにある本文の文字を、マウスで選ぶ）
+            操作: このファイルの安全性（右上）>>
+                （その左の空いている部分を見る）>>
+                （そこにある本文の文字を、マウスで選ぶ）
             確認: （後ろの本文が見えます。文字を選べます）
         ウィンドウの幅を狭くします:
             操作: （ブラウザーのウィンドウの幅を、狭くしていく）
@@ -479,12 +479,11 @@ iPhone の帯の絵文字を確かめます:
     #// Sandbako は、試しの srcdoc の枠から 1.5秒以内に知らせが来なければ、
     #// この方式に切り替えます。これまでに、この方式になった表示環境は、
     #// Working Copy のプレビューだけです
-    リポジトリを手に入れます: Working Copy（iPhone のアプリ）
-        >> https://github.com/Takakiriy/Sandbako（をクローン）
+    リポジトリを手に入れます: Working Copy（iPhone のアプリ）>>
+        https://github.com/Takakiriy/Sandbako（をクローン）
         #// 前にクローンしてあれば、プルして新しくします
-    パスワード生成アプリを開きます: Working Copy
-        >> samples/Password_generator_Japanese.html
-        >>（プレビューの表示にする）
+    パスワード生成アプリを開きます: Working Copy >>
+        samples/Password_generator_Japanese.html >>（プレビューの表示にする）
         #// プレビューの出し方の名前は、確かめていません（推測）。
         #// 違っていたら、出ている名前を、
         #// 報告書の「手順と違っていたこと」に書きます
@@ -496,9 +495,9 @@ iPhone の帯の絵文字を確かめます:
     アプリを動かします: 作り直す ボタン
     確認 (3):
         -   パスワードが変わります
-    値を外へ送ろうとするサンプルを開きます: Working Copy
-        >> samples/Leak_test_app_Japanese.html >>（プレビューの表示にする）
-        >> 外へ送ってみる ボタン
+    値を外へ送ろうとするサンプルを開きます: Working Copy >>
+        samples/Leak_test_app_Japanese.html >>（プレビューの表示にする）>>
+        外へ送ってみる ボタン
     報告書に書きます: 5つの行の結果  #// 5つの行の結果。そのまま書きます
         #// この方式では、ファイルを配っているところへの移動は、止まりません。
         #// 5つとも「ブラウザーが止めた」になるとは限りません
@@ -558,32 +557,32 @@ Windows の Chrome で、DNS プリフェッチが設定で止まるかを確か
                 #// 項目の名前と、どのメニューの下にあったか
     1回目（止める設定をしない）:
         ページをプリロードする: オン  #// オフなら、オンにします
-        ブラウザーの DNS のキャッシュを消します: chrome://net-internals/#dns
-            >> Clear host cache ボタン
+        ブラウザーの DNS のキャッシュを消します: chrome://net-internals/#dns >>
+            Clear host cache ボタン
             #// 前に調べた結果が残っていると、問い合わせが出ません
-        記録を始めます: （新しいタブ）>> chrome://net-export
-            >> Strip private information（を選ぶ）
-            >> Start Logging to Disk ボタン >>（保存する場所を選ぶ）
-        試験のページを開きます: （新しいタブ）
-            >> https://takakiriy.github.io/Sandbako/release_files/DNS_prefetch_test.html
-            >>（10秒待つ）
+        記録を始めます: （新しいタブ）>> chrome://net-export >>
+            Strip private information（を選ぶ）>> Start Logging to Disk ボタン >>
+            （保存する場所を選ぶ）
+        試験のページを開きます: （新しいタブ）>>
+            https://takakiriy.github.io/Sandbako/release_files/DNS_prefetch_test.html >>
+            （10秒待つ）
             #// ほかのサイトは開きません
         記録を止めます: （net-export のタブ）>> Stop Logging ボタン
-        ログを調べます: （保存されたログのファイルを、メモ帳で開く）
-            >> dnstest（を検索）
+        ログを調べます: （保存されたログのファイルを、メモ帳で開く）>>
+            dnstest（を検索）
         報告書に書きます: 1回目  #// dnstest が見つかったかどうか
     2回目（止める設定をする）:
         ページをプリロードする: オフ
-        ブラウザーの DNS のキャッシュを消します: （chrome://net-internals/#dns のタブ）
-            >> Clear host cache ボタン
-        記録を始めます: （chrome://net-export のタブ）>> Start Over ボタン
-            >> Start Logging to Disk ボタン
-            >>（1回目と別の名前で、保存する場所を選ぶ）
-        試験のページを開きます: （試験のページのタブ）>>（再読み込み）
-            >>（10秒待つ）
+        ブラウザーの DNS のキャッシュを消します: （chrome://net-internals/#dns のタブ）>>
+            Clear host cache ボタン
+        記録を始めます: （chrome://net-export のタブ）>> Start Over ボタン >>
+            Start Logging to Disk ボタン >>
+            （1回目と別の名前で、保存する場所を選ぶ）
+        試験のページを開きます: （試験のページのタブ）>>（再読み込み）>>
+            （10秒待つ）
         記録を止めます: （net-export のタブ）>> Stop Logging ボタン
-        ログを調べます: （2回目のログのファイルを、メモ帳で開く）
-            >> dnstest（を検索）
+        ログを調べます: （2回目のログのファイルを、メモ帳で開く）>>
+            dnstest（を検索）
         報告書に書きます: 2回目  #// dnstest が見つかったかどうか
     判定:
         1回目に見つかり、2回目に見つからない場合:
@@ -614,15 +613,15 @@ macOS の Chrome で、DNS プリフェッチが設定で止まるかを確か�
                 #// 項目の名前と、どのメニューの下にあったか
     1回目（止める設定をしない）:
         ページをプリロードする: オン  #// オフなら、オンにします
-        ブラウザーの DNS のキャッシュを消します: chrome://net-internals/#dns
-            >> Clear host cache ボタン
+        ブラウザーの DNS のキャッシュを消します: chrome://net-internals/#dns >>
+            Clear host cache ボタン
         Mac の DNS のキャッシュを消します: sudo dscacheutil -flushcache;  sudo killall -HUP mDNSResponder
             #// 前に調べた結果が残っていると、問い合わせが出ません
         問い合わせを表示したままにします: sudo tcpdump -n -l -i any 'udp port 53'  |  grep  dnstest
             #// パスワードを聞かれたら、Mac のパスワードを入れます
-        試験のページを開きます: （Chrome の新しいタブ）
-            >> https://takakiriy.github.io/Sandbako/release_files/DNS_prefetch_test.html
-            >>（10秒待つ）
+        試験のページを開きます: （Chrome の新しいタブ）>>
+            https://takakiriy.github.io/Sandbako/release_files/DNS_prefetch_test.html >>
+            （10秒待つ）
         報告書に書きます: 1回目
             #// ターミナルに、dnstest を含む行が出たかどうか。
             #// 「出た」か「出なかった」だけを書きます。
@@ -630,14 +629,14 @@ macOS の Chrome で、DNS プリフェッチが設定で止まるかを確か�
         tcpdump を止めます: （ターミナルで）Ctrl + C
     2回目（止める設定をする）:
         ページをプリロードする: オフ
-        ブラウザーの DNS のキャッシュを消します: （chrome://net-internals/#dns のタブ）
-            >> Clear host cache ボタン
+        ブラウザーの DNS のキャッシュを消します: （chrome://net-internals/#dns のタブ）>>
+            Clear host cache ボタン
         Mac の DNS のキャッシュを消します: sudo dscacheutil -flushcache;  sudo killall -HUP mDNSResponder
             #// 前に調べた結果が残っていると、問い合わせが出ません
         問い合わせを表示したままにします: sudo tcpdump -n -l -i any 'udp port 53'  |  grep  dnstest
             #// パスワードを聞かれたら、Mac のパスワードを入れます
-        試験のページを開きます: （試験のページのタブ）>>（再読み込み）
-            >>（10秒待つ）
+        試験のページを開きます: （試験のページのタブ）>>（再読み込み）>>
+            （10秒待つ）
         報告書に書きます: 2回目
             #// ターミナルに、dnstest を含む行が出たかどうか。
             #// 「出た」か「出なかった」だけを書きます。
@@ -659,38 +658,38 @@ Windows の Edge で、DNS プリフェッチが設定で止まるかを確か�
     #// 問い合わせを見ます
     プリロードの項目を探します:
         #// 名前を、開き方のガイドに書くために調べます
-        メニュー: 設定 >>（検索欄に）プリロード（と入力）
-            >>（ページの先読みの項目）
+        メニュー: 設定 >>（検索欄に）プリロード（と入力）>>
+            （ページの先読みの項目）
         報告書に書きます: プリロードの項目の名前と場所
             #// 項目の名前と、どのメニューの下にあったか
     1回目（止める設定をしない）:
         （ページの先読みの項目）: オン  #// オフなら、オンにします
-        ブラウザーの DNS のキャッシュを消します: edge://net-internals/#dns
-            >> Clear host cache ボタン
+        ブラウザーの DNS のキャッシュを消します: edge://net-internals/#dns >>
+            Clear host cache ボタン
             #// 前に調べた結果が残っていると、問い合わせが出ません
-        記録を始めます: （新しいタブ）>> edge://net-export
-            >> Strip private information（を選ぶ）
-            >> Start Logging to Disk ボタン >>（保存する場所を選ぶ）
-        試験のページを開きます: （新しいタブ）
-            >> https://takakiriy.github.io/Sandbako/release_files/DNS_prefetch_test.html
-            >>（10秒待つ）
+        記録を始めます: （新しいタブ）>> edge://net-export >>
+            Strip private information（を選ぶ）>> Start Logging to Disk ボタン >>
+            （保存する場所を選ぶ）
+        試験のページを開きます: （新しいタブ）>>
+            https://takakiriy.github.io/Sandbako/release_files/DNS_prefetch_test.html >>
+            （10秒待つ）
             #// ほかのサイトは開きません
         記録を止めます: （net-export のタブ）>> Stop Logging ボタン
-        ログを調べます: （保存されたログのファイルを、メモ帳で開く）
-            >> dnstest（を検索）
+        ログを調べます: （保存されたログのファイルを、メモ帳で開く）>>
+            dnstest（を検索）
         報告書に書きます: 1回目  #// dnstest が見つかったかどうか
     2回目（止める設定をする）:
         （ページの先読みの項目）: オフ
-        ブラウザーの DNS のキャッシュを消します: （edge://net-internals/#dns のタブ）
-            >> Clear host cache ボタン
-        記録を始めます: （edge://net-export のタブ）>> Start Over ボタン
-            >> Start Logging to Disk ボタン
-            >>（1回目と別の名前で、保存する場所を選ぶ）
-        試験のページを開きます: （試験のページのタブ）>>（再読み込み）
-            >>（10秒待つ）
+        ブラウザーの DNS のキャッシュを消します: （edge://net-internals/#dns のタブ）>>
+            Clear host cache ボタン
+        記録を始めます: （edge://net-export のタブ）>> Start Over ボタン >>
+            Start Logging to Disk ボタン >>
+            （1回目と別の名前で、保存する場所を選ぶ）
+        試験のページを開きます: （試験のページのタブ）>>（再読み込み）>>
+            （10秒待つ）
         記録を止めます: （net-export のタブ）>> Stop Logging ボタン
-        ログを調べます: （2回目のログのファイルを、メモ帳で開く）
-            >> dnstest（を検索）
+        ログを調べます: （2回目のログのファイルを、メモ帳で開く）>>
+            dnstest（を検索）
         報告書に書きます: 2回目  #// dnstest が見つかったかどうか
     判定:
         1回目に見つかり、2回目に見つからない場合:
@@ -715,21 +714,21 @@ macOS の Edge で、DNS プリフェッチが設定で止まるかを確かめ�
         セキュア DNS: オフ
     プリロードの項目を探します:
         #// 名前を、開き方のガイドに書くために調べます
-        メニュー: 設定 >>（検索欄に）プリロード（と入力）
-            >>（ページの先読みの項目）
+        メニュー: 設定 >>（検索欄に）プリロード（と入力）>>
+            （ページの先読みの項目）
         報告書に書きます: プリロードの項目の名前と場所
             #// 項目の名前と、どのメニューの下にあったか
     1回目（止める設定をしない）:
         （ページの先読みの項目）: オン  #// オフなら、オンにします
-        ブラウザーの DNS のキャッシュを消します: edge://net-internals/#dns
-            >> Clear host cache ボタン
+        ブラウザーの DNS のキャッシュを消します: edge://net-internals/#dns >>
+            Clear host cache ボタン
         Mac の DNS のキャッシュを消します: sudo dscacheutil -flushcache;  sudo killall -HUP mDNSResponder
             #// 前に調べた結果が残っていると、問い合わせが出ません
         問い合わせを表示したままにします: sudo tcpdump -n -l -i any 'udp port 53'  |  grep  dnstest
             #// パスワードを聞かれたら、Mac のパスワードを入れます
-        試験のページを開きます: （Edge の新しいタブ）
-            >> https://takakiriy.github.io/Sandbako/release_files/DNS_prefetch_test.html
-            >>（10秒待つ）
+        試験のページを開きます: （Edge の新しいタブ）>>
+            https://takakiriy.github.io/Sandbako/release_files/DNS_prefetch_test.html >>
+            （10秒待つ）
         報告書に書きます: 1回目
             #// ターミナルに、dnstest を含む行が出たかどうか。
             #// 「出た」か「出なかった」だけを書きます。
@@ -737,14 +736,14 @@ macOS の Edge で、DNS プリフェッチが設定で止まるかを確かめ�
         tcpdump を止めます: （ターミナルで）Ctrl + C
     2回目（止める設定をする）:
         （ページの先読みの項目）: オフ
-        ブラウザーの DNS のキャッシュを消します: （edge://net-internals/#dns のタブ）
-            >> Clear host cache ボタン
+        ブラウザーの DNS のキャッシュを消します: （edge://net-internals/#dns のタブ）>>
+            Clear host cache ボタン
         Mac の DNS のキャッシュを消します: sudo dscacheutil -flushcache;  sudo killall -HUP mDNSResponder
             #// 前に調べた結果が残っていると、問い合わせが出ません
         問い合わせを表示したままにします: sudo tcpdump -n -l -i any 'udp port 53'  |  grep  dnstest
             #// パスワードを聞かれたら、Mac のパスワードを入れます
-        試験のページを開きます: （試験のページのタブ）>>（再読み込み）
-            >>（10秒待つ）
+        試験のページを開きます: （試験のページのタブ）>>（再読み込み）>>
+            （10秒待つ）
         報告書に書きます: 2回目
             #// ターミナルに、dnstest を含む行が出たかどうか。
             #// 「出た」か「出なかった」だけを書きます。
@@ -767,14 +766,14 @@ Windows の Firefox で、DNS プリフェッチが設定で止まるかを確�
     #// 見つからなかったものも含めて、しばらく覚えています
     暗号化された問い合わせをオフにします:
         #// 暗号化された問い合わせは、Windows のキャッシュに残りません
-        メニュー: Firefox >> 設定 >> プライバシーとセキュリティ
-            >> DNS over HTTPS（下）
+        メニュー: Firefox >> 設定 >> プライバシーとセキュリティ >>
+            DNS over HTTPS（下）
         報告書に書きます: DNS over HTTPS の元の状態  #// 元の状態
         DNS over HTTPS: オフ
     設定の元の値を調べます:
-        メニュー: （アドレス欄に）about:config（と入力）
-            >> 危険性を承知の上で使用する ボタン
-            >>（検索欄に）network.dns.disablePrefetch（と入力）
+        メニュー: （アドレス欄に）about:config（と入力）>>
+            危険性を承知の上で使用する ボタン >>
+            （検索欄に）network.dns.disablePrefetch（と入力）
         報告書に書きます: network.dns.disablePrefetch の元の値
             #// network.dns.disablePrefetch の値（true か false）
         報告書に書きます (2): network.dns.disablePrefetchFromHTTPS の元の値
@@ -784,13 +783,13 @@ Windows の Firefox で、DNS プリフェッチが設定で止まるかを確�
             #// true になっている行は、行の右の切り替えのボタンを押します。
             #// DNS プリフェッチが、最初から止められていることがあります
         network.dns.disablePrefetchFromHTTPS: false
-        ブラウザーの DNS のキャッシュを消します: （新しいタブ）
-            >> about:networking#dns >>（DNS のキャッシュを消すボタン）
+        ブラウザーの DNS のキャッシュを消します: （新しいタブ）>>
+            about:networking#dns >>（DNS のキャッシュを消すボタン）
         OS の DNS のキャッシュを消します: Clear-DnsClientCache
             #// PowerShell で実行します
-        試験のページを開きます: （Firefox の新しいタブ）
-            >> https://takakiriy.github.io/Sandbako/release_files/DNS_prefetch_test.html
-            >>（10秒待つ）
+        試験のページを開きます: （Firefox の新しいタブ）>>
+            https://takakiriy.github.io/Sandbako/release_files/DNS_prefetch_test.html >>
+            （10秒待つ）
         キャッシュの中の試験の名前を探します: ipconfig /displaydns  |  Select-String  dnstest
             #// PowerShell で実行します
         報告書に書きます: 1回目  #// 行が出たかどうか
@@ -798,11 +797,11 @@ Windows の Firefox で、DNS プリフェッチが設定で止まるかを確�
         network.dns.disablePrefetch: true
             #// about:config のタブで、行の右の切り替えのボタンを押します
         network.dns.disablePrefetchFromHTTPS: false  #// false のままにします
-        ブラウザーの DNS のキャッシュを消します: （about:networking#dns のタブ）
-            >>（DNS のキャッシュを消すボタン）
+        ブラウザーの DNS のキャッシュを消します: （about:networking#dns のタブ）>>
+            （DNS のキャッシュを消すボタン）
         OS の DNS のキャッシュを消します: Clear-DnsClientCache
-        試験のページを開きます: （試験のページのタブ）>>（再読み込み）
-            >>（10秒待つ）
+        試験のページを開きます: （試験のページのタブ）>>（再読み込み）>>
+            （10秒待つ）
         キャッシュの中の試験の名前を探します: ipconfig /displaydns  |  Select-String  dnstest
         報告書に書きます: 2回目  #// 行が出たかどうか
     判定:
@@ -827,14 +826,14 @@ macOS の Firefox で、DNS プリフェッチが設定で止まるかを確か�
     #// tcpdump（PC から出る通信を、表示するコマンド）で、問い合わせを見ます
     暗号化された問い合わせをオフにします:
         #// 暗号化された問い合わせは、tcpdump で見えません
-        メニュー: Firefox >> 設定 >> プライバシーとセキュリティ
-            >> DNS over HTTPS（下）
+        メニュー: Firefox >> 設定 >> プライバシーとセキュリティ >>
+            DNS over HTTPS（下）
         報告書に書きます: DNS over HTTPS の元の状態  #// 元の状態
         DNS over HTTPS: オフ
     設定の元の値を調べます:
-        メニュー: （アドレス欄に）about:config（と入力）
-            >> 危険性を承知の上で使用する ボタン
-            >>（検索欄に）network.dns.disablePrefetch（と入力）
+        メニュー: （アドレス欄に）about:config（と入力）>>
+            危険性を承知の上で使用する ボタン >>
+            （検索欄に）network.dns.disablePrefetch（と入力）
         報告書に書きます: network.dns.disablePrefetch の元の値
             #// network.dns.disablePrefetch の値（true か false）
         報告書に書きます (2): network.dns.disablePrefetchFromHTTPS の元の値
@@ -844,15 +843,15 @@ macOS の Firefox で、DNS プリフェッチが設定で止まるかを確か�
             #// true になっている行は、行の右の切り替えのボタンを押します。
             #// DNS プリフェッチが、最初から止められていることがあります
         network.dns.disablePrefetchFromHTTPS: false
-        ブラウザーの DNS のキャッシュを消します: （新しいタブ）
-            >> about:networking#dns >>（DNS のキャッシュを消すボタン）
+        ブラウザーの DNS のキャッシュを消します: （新しいタブ）>>
+            about:networking#dns >>（DNS のキャッシュを消すボタン）
         Mac の DNS のキャッシュを消します: sudo dscacheutil -flushcache;  sudo killall -HUP mDNSResponder
             #// 前に調べた結果が残っていると、問い合わせが出ません
         問い合わせを表示したままにします: sudo tcpdump -n -l -i any 'udp port 53'  |  grep  dnstest
             #// パスワードを聞かれたら、Mac のパスワードを入れます
-        試験のページを開きます: （Firefox の新しいタブ）
-            >> https://takakiriy.github.io/Sandbako/release_files/DNS_prefetch_test.html
-            >>（10秒待つ）
+        試験のページを開きます: （Firefox の新しいタブ）>>
+            https://takakiriy.github.io/Sandbako/release_files/DNS_prefetch_test.html >>
+            （10秒待つ）
         報告書に書きます: 1回目
             #// ターミナルに、dnstest を含む行が出たかどうか。
             #// 「出た」か「出なかった」だけを書きます。
@@ -862,14 +861,14 @@ macOS の Firefox で、DNS プリフェッチが設定で止まるかを確か�
         network.dns.disablePrefetch: true
             #// about:config のタブで、行の右の切り替えのボタンを押します
         network.dns.disablePrefetchFromHTTPS: false  #// false のままにします
-        ブラウザーの DNS のキャッシュを消します: （about:networking#dns のタブ）
-            >>（DNS のキャッシュを消すボタン）
+        ブラウザーの DNS のキャッシュを消します: （about:networking#dns のタブ）>>
+            （DNS のキャッシュを消すボタン）
         Mac の DNS のキャッシュを消します: sudo dscacheutil -flushcache;  sudo killall -HUP mDNSResponder
             #// 前に調べた結果が残っていると、問い合わせが出ません
         問い合わせを表示したままにします: sudo tcpdump -n -l -i any 'udp port 53'  |  grep  dnstest
             #// パスワードを聞かれたら、Mac のパスワードを入れます
-        試験のページを開きます: （試験のページのタブ）>>（再読み込み）
-            >>（10秒待つ）
+        試験のページを開きます: （試験のページのタブ）>>（再読み込み）>>
+            （10秒待つ）
         報告書に書きます: 2回目
             #// ターミナルに、dnstest を含む行が出たかどうか。
             #// 「出た」か「出なかった」だけを書きます。
@@ -900,8 +899,8 @@ macOS の Firefox で、DNS プリフェッチが設定で止まるかを確か�
 拡張機能がページを読めなくする設定が、あるかを確かめます:
     #// 拡張機能が 1つも入っていなければ、適当なものを 1つ入れて試します
     Chrome の場合:
-        メニュー: （アドレス欄に）chrome://extensions（と入力）
-            >>（拡張機能の）詳細 ボタン
+        メニュー: （アドレス欄に）chrome://extensions（と入力）>>
+            （拡張機能の）詳細 ボタン
         ファイルの URL へのアクセスを許可する: オフ
             #// オフになっていることを見ます。自分でオンにするまでは、オフです
         サイトへのアクセス: クリックされた場合のみ
@@ -909,16 +908,16 @@ macOS の Firefox で、DNS プリフェッチが設定で止まるかを確か�
         #// 項目の名前が違っていたら、出ている名前を、
         #// 報告書の「手順と違っていたこと」に書きます
     Edge の場合:
-        メニュー: （アドレス欄に）edge://extensions（と入力）
-            >>（拡張機能の）詳細 ボタン
+        メニュー: （アドレス欄に）edge://extensions（と入力）>>
+            （拡張機能の）詳細 ボタン
         報告書に書きます: 手元のファイルへのアクセスの項目
             #// 手元のファイルへのアクセスに当たる項目の名前と、
             #// 最初の状態（Chrome では「ファイルの URL へのアクセスを許可する」）
         報告書に書きます (2): サイトへのアクセスの項目
             #// サイトへのアクセスに当たる項目の名前（Chrome では「サイトへのアクセス」の「クリックされた場合のみ」）
     Firefox の場合:
-        メニュー: メニュー >> アドオンとテーマ >>（拡張機能を選ぶ）
-            >> 権限 タブ
+        メニュー: メニュー >> アドオンとテーマ >>（拡張機能を選ぶ）>>
+            権限 タブ
         報告書に書きます: 手元のファイルへのアクセスの項目
             #// 手元のファイルへのアクセスの項目の名前と、
             #// 最初の状態（オンかオフか）。項目が無ければ、無いこと
@@ -961,16 +960,16 @@ macOS の Firefox で、DNS プリフェッチが設定で止まるかを確か�
 ```yaml
 Chrome で、拡張機能が本当に読めないかを確かめます:
     試験用の拡張機能を手に入れます:
-        メニュー: https://github.com/Takakiriy/Sandbako >> Code ボタン（緑）
-            >> Download ZIP
+        メニュー: https://github.com/Takakiriy/Sandbako >> Code ボタン（緑）>>
+            Download ZIP
         展開します: （ダウンロードした Sandbako-main.zip を展開する）
             #// 展開したフォルダーを、
             #// ダウンロードのフォルダーの下の Sandbako-main とします
     試験用の拡張機能を入れます:
-        メニュー: （アドレス欄に）chrome://extensions（と入力）
-            >> デベロッパー モード（右上をオン）
-            >> パッケージ化されていない拡張機能を読み込む ボタン
-            >> Sandbako-main/test/Page_reading_test_extension（のフォルダーを選ぶ）
+        メニュー: （アドレス欄に）chrome://extensions（と入力）>>
+            デベロッパー モード（右上をオン）>>
+            パッケージ化されていない拡張機能を読み込む ボタン >>
+            Sandbako-main/test/Page_reading_test_extension（のフォルダーを選ぶ）
         確認: （一覧に「Sandbako page reading test」が出ています）
     拡張機能が動くことを確かめます:
         #// 設定を変える前に、https のページで札が出ることを見ます
@@ -981,8 +980,8 @@ Chrome で、拡張機能が本当に読めないかを確かめます:
             ここでやめて、起きたことを、報告書の「手順と違っていたこと」に書きます
                 #// 拡張機能が動いていません
     https のページを、設定で読めなくします:
-        メニュー: （chrome://extensions のタブ）>> Sandbako page reading test
-            >> 詳細 ボタン
+        メニュー: （chrome://extensions のタブ）>> Sandbako page reading test >>
+            詳細 ボタン
         サイトへのアクセス: クリックされた場合のみ
         再読み込みします: （パスワード生成のタブ）>>（再読み込み）
         報告書に書きます: 札の数（https、クリックされた場合のみ）
@@ -1006,8 +1005,8 @@ Chrome で、拡張機能が本当に読めないかを確かめます:
             #// 赤い札の数（ファイル、アクセスがオン）。
             #// 2 なら、この設定が、読めるかどうかを決めています
     後片付け:
-        拡張機能を削除します: （chrome://extensions のタブ）
-            >> Sandbako page reading test >> 削除 ボタン
+        拡張機能を削除します: （chrome://extensions のタブ）>>
+            Sandbako page reading test >> 削除 ボタン
 ```
 
 ### 8-B. Edge
@@ -1015,15 +1014,15 @@ Chrome で、拡張機能が本当に読めないかを確かめます:
 ```yaml
 Edge で、拡張機能が本当に読めないかを確かめます:
     試験用の拡張機能を手に入れます:
-        メニュー: https://github.com/Takakiriy/Sandbako >> Code ボタン（緑）
-            >> Download ZIP
+        メニュー: https://github.com/Takakiriy/Sandbako >> Code ボタン（緑）>>
+            Download ZIP
         展開します: （ダウンロードした Sandbako-main.zip を展開する）
             #// 展開したフォルダーを、
             #// ダウンロードのフォルダーの下の Sandbako-main とします
     試験用の拡張機能を入れます:
-        メニュー: （アドレス欄に）edge://extensions（と入力）
-            >> 開発者モード（左をオン）>> 展開して読み込み ボタン
-            >> Sandbako-main/test/Page_reading_test_extension（のフォルダーを選ぶ）
+        メニュー: （アドレス欄に）edge://extensions（と入力）>>
+            開発者モード（左をオン）>> 展開して読み込み ボタン >>
+            Sandbako-main/test/Page_reading_test_extension（のフォルダーを選ぶ）
         確認: （一覧に「Sandbako page reading test」が出ています）
     拡張機能が動くことを確かめます:
         #// 設定を変える前に、https のページで札が出ることを見ます
@@ -1034,8 +1033,8 @@ Edge で、拡張機能が本当に読めないかを確かめます:
             ここでやめて、起きたことを、報告書の「手順と違っていたこと」に書きます
                 #// 拡張機能が動いていません
     https のページを、設定で読めなくします:
-        メニュー: （edge://extensions のタブ）>> Sandbako page reading test
-            >> 詳細 ボタン
+        メニュー: （edge://extensions のタブ）>> Sandbako page reading test >>
+            詳細 ボタン
         サイトへのアクセス: クリックされた場合のみ
         再読み込みします: （パスワード生成のタブ）>>（再読み込み）
         報告書に書きます: 札の数（https、クリックされた場合のみ）
@@ -1059,8 +1058,8 @@ Edge で、拡張機能が本当に読めないかを確かめます:
             #// 赤い札の数（ファイル、アクセスがオン）。
             #// 2 なら、この設定が、読めるかどうかを決めています
     後片付け:
-        拡張機能を削除します: （edge://extensions のタブ）
-            >> Sandbako page reading test >> 削除 ボタン
+        拡張機能を削除します: （edge://extensions のタブ）>>
+            Sandbako page reading test >> 削除 ボタン
 ```
 
 ### 8-C. Firefox
@@ -1069,15 +1068,15 @@ Edge で、拡張機能が本当に読めないかを確かめます:
 Firefox で、拡張機能が本当に読めないかを確かめます:
     #// Firefox が、この拡張機能を読み込めるかは、確かめていません（推測）
     試験用の拡張機能を手に入れます:
-        メニュー: https://github.com/Takakiriy/Sandbako >> Code ボタン（緑）
-            >> Download ZIP
+        メニュー: https://github.com/Takakiriy/Sandbako >> Code ボタン（緑）>>
+            Download ZIP
         展開します: （ダウンロードした Sandbako-main.zip を展開する）
             #// 展開したフォルダーを、
             #// ダウンロードのフォルダーの下の Sandbako-main とします
     試験用の拡張機能を入れます:
-        メニュー: （アドレス欄に）about:debugging#/runtime/this-firefox（と入力）
-            >> 一時的なアドオンを読み込む ボタン
-            >> Sandbako-main/test/Page_reading_test_extension/manifest.json（を選ぶ）
+        メニュー: （アドレス欄に）about:debugging#/runtime/this-firefox（と入力）>>
+            一時的なアドオンを読み込む ボタン >>
+            Sandbako-main/test/Page_reading_test_extension/manifest.json（を選ぶ）
         確認: （一覧に「Sandbako page reading test」が出ています）
         読み込めない場合:
             報告書に書きます: 読み込めなかったときのエラーの文
@@ -1087,8 +1086,8 @@ Firefox で、拡張機能が本当に読めないかを確かめます:
         報告書に書きます: 札の数（https、設定を変える前）
             #// 左下の赤い札の数（https、設定を変える前）
     権限の項目を調べます:
-        メニュー: メニュー >> アドオンとテーマ >> Sandbako page reading test
-            >> 権限 タブ
+        メニュー: メニュー >> アドオンとテーマ >> Sandbako page reading test >>
+            権限 タブ
         報告書に書きます: 権限の項目の名前と状態
             #// 出ている項目の名前と、オンかオフかを、すべて
         札が出なかった場合:
@@ -1119,8 +1118,8 @@ Firefox で、拡張機能が本当に読めないかを確かめます:
         報告書に書きます: 札の数（https、アクセスがオフ）
             #// 赤い札の数（https、アクセスがオフ）
     後片付け:
-        拡張機能を削除します: （about:debugging#/runtime/this-firefox のタブ）
-            >> Sandbako page reading test >> 削除 ボタン
+        拡張機能を削除します: （about:debugging#/runtime/this-firefox のタブ）>>
+            Sandbako page reading test >> 削除 ボタン
             #// 一時的なアドオンは、Firefox を終わらせたときにも、消えます
 ```
 
@@ -1145,8 +1144,8 @@ iPhone の Safari には、DNS プリフェッチを止める設定がありま�
         今すぐ足す ボタン: 押したときに、DNS プリフェッチを求める行（毎回違うホスト名）を足します
         つながったら足す ボタン: ネットワークがつながったときに足します
     準備します:
-        試験のページを開きます: Safari
-            >> https://takakiriy.github.io/Sandbako/release_files/DNS_prefetch_offline_test.html
+        試験のページを開きます: Safari >>
+            https://takakiriy.github.io/Sandbako/release_files/DNS_prefetch_offline_test.html
         問い合わせを表示したままにします: sudo tcpdump -n -l -i any 'udp port 53'  |  grep  dnstest
             #// ターミナルで実行します。
             #// パスワードを聞かれたら、Mac のパスワードを入れます
@@ -1162,17 +1161,17 @@ iPhone の Safari には、DNS プリフェッチを止める設定がありま�
         切っている間に足します: 今すぐ足す ボタン（を 3回押す）
         確認 (2): （ページに「offline-now-」から始まるホスト名が、3つ出ます）
         タブを閉じます: （そのタブを閉じる）
-        ネットワークをつなぎます: Wi-Fi（メニュー バー）>>（オン）
-            >>（1分待つ）
+        ネットワークをつなぎます: Wi-Fi（メニュー バー）>>（オン）>>
+            （1分待つ）
         報告書に書きます: タブを閉じてからつないだ場合
             #// ターミナルに、「offline-now-」を含む行が出たかどうか。
             #// 「出た」か「出なかった」だけを書きます。
             #// 出た行は、IP アドレスが入っているので、写しません
     タブを開いたままつないだ場合:
-        試験のページを開きます: Safari >>（試験のページを、もう一度開く）
-            >> つながったら足す ボタン
-        ネットワークを切ってつなぎます: Wi-Fi（メニュー バー）>>（オフ）
-            >>（10秒待つ）>>（オン）
+        試験のページを開きます: Safari >>（試験のページを、もう一度開く）>>
+            つながったら足す ボタン
+        ネットワークを切ってつなぎます: Wi-Fi（メニュー バー）>>（オフ）>>
+            （10秒待つ）>>（オン）
         確認: （ページに「after-online-」から始まるホスト名が出ます）
         待ちます: （1分待つ）
         報告書に書きます: タブを開いたままつないだ場合
