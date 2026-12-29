@@ -558,7 +558,7 @@ DNS プリフェッチは、CSP と sandbox では止まりません。止める
 ```yaml
 DNS プリフェッチが、設定で止まるかを確かめます:
     仕組み:
-        試験のページ: DNS_prefetch_test.html
+        試験のページ: https://takakiriy.github.io/Sandbako/release_files/DNS_prefetch_test.html
             #// 実在しない 2つの名前（static-link.dnstest.example.com と script-link.dnstest.example.com）の DNS プリフェッチを、
             #// ブラウザーに求めます
         見るもの: PC から出る、この名前を調べる DNS の問い合わせ
@@ -1185,9 +1185,8 @@ iPhone の Safari には、DNS プリフェッチを止める設定がありま�
             #// 確かめ方: iPhone の通信を、Mac を通して流し、
             #// Mac の tcpdump で見る）
         ブラウザー: Safari
-    試験のページ:
-        #// DNS_prefetch_offline_test.html。
-        #// 足したホスト名は、ページの下に出ます
+    試験のページ:  #// 足したホスト名は、ページの下に出ます
+        アドレス: https://takakiriy.github.io/Sandbako/release_files/DNS_prefetch_offline_test.html
         今すぐ足す ボタン: 押したときに、DNS プリフェッチを求める行（毎回違うホスト名）を足します
         つながったら足す ボタン: ネットワークがつながったときに足します
     準備します:
