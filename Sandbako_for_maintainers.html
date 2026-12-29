@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<!-- AI-generated code -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandbako の管理者向けの資料</title>
+<style>
+    :root {
+        color-scheme: light dark;
+        --text: light-dark(#1a1a1a, #ececec);
+        --background: light-dark(#ffffff, #16181c);
+        --muted: light-dark(#555555, #b4b4b4);
+        --line: light-dark(#c8c8c8, #4a4d55);
+        --box: light-dark(#eef2fb, #232836);
+        --box-line: light-dark(#7d8fbf, #7d8fbf);
+        --note: light-dark(#fff6c8, #4a4220);
+        --note-line: light-dark(#c9b24a, #a8923a);
+        --code-background: light-dark(#f3f4f6, #23262d);
+        --link: light-dark(#0b57d0, #8ab4f8);
+        --hover-background: light-dark(#ffe98a, #6b5a00);
+        --pinned-background: light-dark(#bfe9c4, #1f5a2c);
+        --underline: light-dark(#2e8b3e, #6fcf7f);
+    }
+    body {
+        margin: 0;
+        color: var(--text);
+        background: var(--background);
+        font-family: Arial, "BIZ UDGothic", sans-serif;
+        font-size: 16px;
+        line-height: 1.75;
+    }
+    .page {
+        box-sizing: border-box;
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 16px;
+    }
+    .page a {
+        color: var(--link);
+    }
+    /* 長い URL などの、区切りの無い文字列を折り返す（コードは折り返さない）
+       Wraps long strings without break points, such as URLs (code is not wrapped) */
+    .page p, .page li, .page td {
+        overflow-wrap: anywhere;
+    }
+    .page h1 {
+        font-size: 1.6em;
+        line-height: 1.35;
+    }
+    .page h2 {
+        margin-top: 2em;
+        padding-bottom: 0.2em;
+        border-bottom: 1px solid var(--line);
+        font-size: 1.35em;
+    }
+    .page h3 {
+        margin-top: 1.8em;
+        font-size: 1.15em;
+    }
+    .page h4 {
+        margin-top: 1.5em;
+        font-size: 1.02em;
+    }
+    .page code, .page pre {
+        font-family: Iosevka, "BIZ UDGothic", monospace;
+    }
+    .page code {
+        padding: 0 0.25em;
+        border-radius: 4px;
+        background: var(--code-background);
+    }
+    .page pre {
+        margin: 0.6em 0;
+        padding: 0.7em 0.9em;
+        overflow-x: auto;
+        border-radius: 6px;
+        background: var(--code-background);
+        line-height: 1.5;
+    }
+    .page pre code {
+        padding: 0;
+        background: none;
+    }
+    .toc {
+        margin: 1.2em 0;
+        padding: 0.6em 1em;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+    }
+    .toc-title {
+        margin: 0;
+        font-weight: bold;
+    }
+    .toc ul {
+        margin: 0.3em 0;
+        padding-left: 1.3em;
+    }
+    .figure {
+        margin: 1.2em 0;
+    }
+    .figure-body {
+        overflow-x: auto;
+    }
+    .figure-body svg {
+        display: block;
+        max-width: 100%;
+        min-width: 330px;
+        height: auto;
+        margin: 0 auto;
+    }
+    .caption {
+        margin: 0.4em 0 0;
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.92em;
+    }
+    .table-body {
+        overflow-x: auto;
+    }
+    .table-body table {
+        margin: 0 auto;
+        border-collapse: collapse;
+    }
+    .table-body th, .table-body td {
+        padding: 0.35em 0.6em;
+        border: 1px solid var(--line);
+        vertical-align: top;
+    }
+    .table-body th {
+        background: var(--box);
+        text-align: left;
+    }
+
+    /* 図の中の形と文字 / Shapes and text in the figure */
+    .svg-text {
+        fill: var(--text);
+        font-family: Arial, "BIZ UDGothic", sans-serif;
+        font-size: 14px;
+    }
+    .svg-mono {
+        font-family: Iosevka, "BIZ UDGothic", monospace;
+    }
+    .svg-box {
+        fill: var(--box);
+        stroke: var(--box-line);
+    }
+    .svg-note {
+        fill: var(--note);
+        stroke: var(--note-line);
+    }
+    .svg-lifeline {
+        stroke: var(--box-line);
+        stroke-width: 1.5;
+    }
+    .svg-arrow {
+        stroke: var(--text);
+        stroke-width: 1.5;
+        fill: none;
+    }
+    .svg-arrow-dashed {
+        stroke-dasharray: 5 4;
+    }
+    .svg-arrow-head {
+        fill: var(--text);
+    }
+
+    /* 内容をどこで確認したかの区分のタグ。目立たないように、小さく薄い色にする（意味は末尾の章で説明する）
+       Tags showing where the content was confirmed. Small and faint so they do not stand out (explained in the last chapter) */
+    a.tag { text-decoration: underline; }
+    .tag {
+        margin-left: 0.25em;
+        padding: 0 0.3em;
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        color: var(--muted);
+        font-size: 0.72em;
+        white-space: nowrap;
+        vertical-align: 0.1em;
+    }
+
+    /* 本文と図・コードの対応する文字列 / Matching strings between the text and the figure or code */
+    .ref {
+        border-radius: 3px;
+        cursor: pointer;
+    }
+    .refs-underlined .ref {
+        text-decoration: underline dashed var(--underline);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 3px;
+    }
+    .ref.hovered, .ref-target.hovered {
+        background: var(--hover-background);
+    }
+    .ref.pinned, .ref-target.pinned {
+        background: var(--pinned-background);
+    }
+    .ref-target {
+        border-radius: 3px;
+    }
+    .ref-svg-background {
+        fill: transparent;
+    }
+    .ref-svg-background.hovered {
+        fill: var(--hover-background);
+    }
+    .ref-svg-background.pinned {
+        fill: var(--pinned-background);
+    }
+</style>
+</head>
+<body>
+<div class="page">
+
+<h1>Sandbako の管理者向けの資料</h1>
+
+<p>Sandbako（AI が作った 1つの HTML ファイルのアプリを、通信できない枠の中で動かすためのテンプレート）を、公開した後も直して更新していくための資料です。ファイルを直してから、新しいリリースを出し、記事に載せた値を直すまでの流れを書いています。読み手は、Sandbako の管理者（リポジトリを管理する人と、その作業を手伝う AI）です。アプリを作る人、チェックする人、使う人は、読む必要がありません。</p>
+
+<p>リポジトリは、GitHub の <code>https://github.com/Takakiriy/Sandbako</code> です。最初のリリースは、まだ出していません。そのため、リリースを作る操作と、記事を直す操作は、試していません。</p>
+
+<div class="toc">
+<p class="toc-title">目次</p>
+<ul>
+    <li><a href="#flow">更新の全体の流れ</a></li>
+    <li><a href="#when">更新してリリースを出すとき</a></li>
+    <li><a href="#ai">AI がする手順</a></li>
+    <li><a href="#person">人がする手順</a></li>
+    <li><a href="#folders">リポジトリのフォルダーの構成</a></li>
+    <li><a href="#repository-settings">リポジトリの設定</a></li>
+    <li><a href="#first-release">最初の公開（3.0）のときだけすること</a></li>
+    <li><a href="#undecided">まだ決めていないこと</a></li>
+    <li><a href="#confirmed">確かめた範囲</a></li>
+</ul>
+</div>
+
+<h2 id="flow">更新の全体の流れ</h2>
+
+<p>次の図は、ファイルを直してから記事の値を確かめるまでの 7つの手順と、それぞれを AI と人のどちらがするかを表します。</p>
+
+<figure class="figure">
+<div class="figure-body">
+<svg viewBox="0 0 520 560" width="520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AI がする手順と人がする手順の流れの図">
+    <defs>
+        <marker id="head-release" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+            <path class="svg-arrow-head" d="M 0 0 L 10 5 L 0 10 z"/>
+        </marker>
+    </defs>
+
+    <!-- AI がする手順 / Steps done by the AI -->
+    <rect class="svg-lifeline" x="10" y="10" width="500" height="284" rx="8" fill="none"/>
+    <text class="svg-text" x="26" y="36" font-weight="bold"><tspan class="ref-target" data-ref="ai">AI がする手順</tspan>（開発の会話の作業環境）</text>
+    <rect class="svg-box" x="26" y="50" width="468" height="40" rx="6"/>
+    <text class="svg-text" x="40" y="76"><tspan class="ref-target" data-ref="step1">1. ファイルを直して、検査する</tspan></text>
+    <line class="svg-arrow" x1="260" y1="90" x2="260" y2="108" marker-end="url(#head-release)"/>
+    <rect class="svg-box" x="26" y="110" width="468" height="40" rx="6"/>
+    <text class="svg-text" x="40" y="136"><tspan class="ref-target" data-ref="step2">2. 変更の履歴に書く</tspan></text>
+    <line class="svg-arrow" x1="260" y1="150" x2="260" y2="168" marker-end="url(#head-release)"/>
+    <rect class="svg-box" x="26" y="170" width="468" height="40" rx="6"/>
+    <text class="svg-text" x="40" y="196"><tspan class="ref-target" data-ref="step3">3. SHA-256 を計算して、保存する</tspan></text>
+    <line class="svg-arrow" x1="260" y1="210" x2="260" y2="228" marker-end="url(#head-release)"/>
+    <rect class="svg-box" x="26" y="230" width="468" height="40" rx="6"/>
+    <text class="svg-text" x="40" y="256"><tspan class="ref-target" data-ref="step4">4. プルリクを出す</tspan></text>
+    <line class="svg-arrow" x1="260" y1="294" x2="260" y2="336" marker-end="url(#head-release)"/>
+    <text class="svg-text" x="272" y="320">プルリクと、記事に載せる値</text>
+    <!-- 人がする手順 / Steps done by the person -->
+    <rect class="svg-lifeline" x="10" y="338" width="500" height="212" rx="8" fill="none"/>
+    <text class="svg-text" x="26" y="364" font-weight="bold"><tspan class="ref-target" data-ref="person">人がする手順</tspan>（GitHub、Qiita、Zenn）</text>
+    <rect class="svg-box" x="26" y="378" width="468" height="40" rx="6"/>
+    <text class="svg-text" x="40" y="404"><tspan class="ref-target" data-ref="step5">5. リリースを出す</tspan></text>
+    <line class="svg-arrow" x1="260" y1="418" x2="260" y2="436" marker-end="url(#head-release)"/>
+    <rect class="svg-note" x="26" y="438" width="468" height="40" rx="6"/>
+    <text class="svg-text" x="40" y="464"><tspan class="ref-target" data-ref="step6">6. 記事の SHA-256 を直す</tspan>（忘れやすい）</text>
+    <line class="svg-arrow" x1="260" y1="478" x2="260" y2="496" marker-end="url(#head-release)"/>
+    <rect class="svg-box" x="26" y="498" width="468" height="40" rx="6"/>
+    <text class="svg-text" x="40" y="524"><tspan class="ref-target" data-ref="step7">7. 記事の値とリリースのファイルを確かめる</tspan></text>
+</svg>
+</div>
+<figcaption class="caption">図: AI がする手順と人がする手順の流れの図</figcaption>
+</figure>
+
+<p>手順は、する者で 2つに分かれます。</p>
+
+<ul>
+    <li><span class="ref" data-ref="ai">AI がする手順</span> は、ファイルを作る作業です。作るスクリプトを動かせる作業環境が、AI の側にあるためです。AI は、リポジトリの main ブランチを直接は変えられません。変更は、プルリク（プル リクエスト）として出します。</li>
+    <li><span class="ref" data-ref="person">人がする手順</span> は、公開する作業です。プルリクを取り込むこと、リリースを出すこと、記事を直すことは、人がします。公開するものを、人が確かめてから出すためです。</li>
+</ul>
+
+<p>忘れやすいのは、<span class="ref" data-ref="step6">6. 記事の SHA-256 を直す</span> です。記事（Qiita と Zenn）は、読者が AI に渡す依頼文の中に、SHA-256 を 1つ載せています。リリースに添付するすべてのファイルの SHA-256 を並べた一覧のファイル（Sandbako_SHA-256_list.txt）の、SHA-256 です。</p>
+
+<p>読者の AI は、2段階で本物かを確かめます。まず、一覧のファイルが本物かを、記事の値で確かめます。次に、使うファイル（テンプレート、アドオン、検査スクリプト、チェックの手順）が本物かを、一覧の中の値で確かめます。記事に載せる値が 1つでも、どの言語の版のテンプレートも、アドオンも確かめられるようにするためです。</p>
+
+<p>そのため、リリースに添付するファイルのどれかを 1文字でも直してリリースを出したら、一覧が変わり、記事の値も直す必要があります。直さないと、記事のとおりに頼んだ読者の AI が、本物のファイルを偽物として止めます。AI は、<span class="ref" data-ref="step4">4. プルリクを出す</span> で、記事を直す必要があるかを人に伝えます。</p>
+
+<h2 id="when">更新してリリースを出すとき</h2>
+
+<p>次のファイルのどれかを直したときです。</p>
+
+<ul>
+    <li>テンプレート（I18N 版、英語版、日本語版）</li>
+    <li>アドオン（それぞれの I18N 版、英語版、日本語版）</li>
+    <li>safety_check.py</li>
+    <li>Sandbako_check_procedure.md</li>
+    <li>開き方のガイド（Sandbako_opening_guide.html）と、LICENSE.txt</li>
+</ul>
+
+<p>チェックの手順は、「最新のリリースに入っている手順を使う」と決めています。そのため、手順だけを直したときも、リリースを出さないと読者に届きません。</p>
+
+<p>版の番号は、最初の公開まで 3.0 のままです。公開した後は、上のファイルのどれかを直すたびに、番号を 3.1、3.2 と 1つずつ増やします。前の版のファイルは、リポジトリのフォルダーには残しません。リリースに添付したファイルと、リリースのタグが、その版のファイルを残します。古い版のアプリをチェックする人は、同じ版のリリースからマスターを手に入れます。</p>
+
+<p>テンプレートを作るスクリプト build_templates.py、safety_check.py、チェックの手順の先頭には、「Sandbako の管理者へ: このファイルを直したら、この資料の手順で新しいリリースを出す」というコメントを入れてあります。ファイルを開いたときに気づけるようにするためです。</p>
+
+<h2 id="ai">AI がする手順</h2>
+
+<p>開発の会話の AI が、自分の作業環境でする手順です。リポジトリを取り出すフォルダーを <code>/home/claude/Sandbako</code> とした例です。フォルダーの中身は、<a href="#folders">リポジトリのフォルダーの構成</a>にあります。AI がリポジトリにつなぐための設定は、<a href="#repository-settings">リポジトリの設定</a>にあります。</p>
+
+<h3 id="release-step0">準備: リポジトリを取り出して、ブランチを作る</h3>
+
+<p>目的は、main ブランチを変えずに、直す場所を用意することです。直したものは、このブランチから、手順4 でプルリクとして出します。</p>
+
+<pre><code>cd /home/claude
+git clone  https://github.com/Takakiriy/Sandbako  #// リポジトリを取り出す
+cd /home/claude/Sandbako
+git switch -c  __BranchName__  #// 直すためのブランチを作る。__BranchName__ は、直す内容が分かる名前に置き換える（例: fix_check_procedure）</code></pre>
+
+<h3 id="release-step1">1. ファイルを直して、検査する</h3>
+
+<h4 id="new-version">公開した後の更新のときだけ: 版の番号を増やす</h4>
+
+<p>最初の公開（3.0）より前は、この作業は要りません。</p>
+
+<p>目的は、説明の画面やコメントに出る版の番号を、新しいリリースの番号に合わせることです。release_files と samples の中のファイルは、その場で直します。前の版のファイルは、前のリリースに添付したものが残っているので、写しを取る必要はありません。3.0 の次に 3.1 を作る例です。</p>
+
+<pre><code>cd /home/claude/Sandbako
+grep -rn  "3\.0"  build_scripts  release_files/safety_check.py  release_files/Sandbako_check_procedure.md  #// 版の番号が書いてある場所を探す。3\.0 は、前の版の番号</code></pre>
+
+<p>続けて、見つかった場所のうち、「Sandbako 3.0」のように版の番号を表しているものを、新しい番号に直します。作られるファイル（テンプレート、アドオン、サンプル）の中の番号は、後のコマンドが作り直すときに変わります。この作業は、まだ試していません（最初に 3.1 を作るときに試して、この資料を直します）。</p>
+
+<h4 id="build-and-check">作り直して、検査する</h4>
+
+<p>目的は、壊れたファイルを人に渡さないことです。build_all.sh は、Python のスクリプトを順に実行します。それぞれが何をするかは、コマンドの後に書きます。</p>
+
+<pre><code>cd /home/claude/Sandbako
+bash build_scripts/build_all.sh  #// すべてのファイルを作り直し、safety_check.py で検査する。「built and checked」と出れば合格</code></pre>
+
+<p>build_all.sh は、最後に、記事に載せる値（一覧のファイルの SHA-256）を表示します。前に公開した値（手順3 で保存するファイル ./Sandbako_article_SHA-256.txt）と違うときは、「★ 記事の SHA-256 を直す必要があります」と表示します。この表示が出たかどうかをメモしてください。手順4 で人に伝えます。</p>
+
+<p>次の図は、build_all.sh が、Python のスクリプトで HTML ファイルを作り、検査するまでの流れを表します。</p>
+
+<figure class="figure">
+<div class="figure-body">
+<svg viewBox="0 0 520 700" width="520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="管理者の作業環境 でファイルを作って検査する流れの図">
+    <defs>
+        <marker id="head-build" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+            <path class="svg-arrow-head" d="M 0 0 L 10 5 L 0 10 z"/>
+        </marker>
+    </defs>
+
+    <text class="svg-text" x="10" y="24" font-weight="bold">作るスクリプト（Python）</text>
+    <text class="svg-text" x="308" y="24" font-weight="bold">作られるファイル（HTML）</text>
+
+    <!-- 1 行目: テンプレート / Row 1: templates -->
+    <rect class="svg-box" x="10" y="38" width="270" height="46" rx="6"/>
+    <text class="svg-text svg-mono" x="22" y="66"><tspan class="ref-target" data-ref="templates">build_templates.py</tspan></text>
+    <line class="svg-arrow" x1="280" y1="61" x2="306" y2="61" marker-end="url(#head-build)"/>
+    <rect class="svg-note" x="308" y="38" width="202" height="46" rx="6"/>
+    <text class="svg-text" x="320" y="58"><tspan class="ref-target" data-ref="out-templates">テンプレート</tspan></text>
+    <text class="svg-text" x="320" y="76">（3つの版）</text>
+
+    <!-- 2 行目: アドオン / Row 2: add-ons -->
+    <rect class="svg-box" x="10" y="100" width="270" height="46" rx="6"/>
+    <text class="svg-text svg-mono" x="22" y="120"><tspan class="ref-target" data-ref="addons">build_addon_*.py</tspan></text>
+    <text class="svg-text" x="22" y="138">（4個）</text>
+    <line class="svg-arrow" x1="280" y1="123" x2="306" y2="123" marker-end="url(#head-build)"/>
+    <rect class="svg-note" x="308" y="100" width="202" height="46" rx="6"/>
+    <text class="svg-text" x="320" y="120"><tspan class="ref-target" data-ref="out-addons">アドオン</tspan></text>
+    <text class="svg-text" x="320" y="138">（4種類 × 3つの版）</text>
+
+    <!-- 3 行目: サンプルのアプリ / Row 3: sample app -->
+    <rect class="svg-box" x="10" y="162" width="270" height="46" rx="6"/>
+    <text class="svg-text svg-mono" x="22" y="182"><tspan class="ref-target" data-ref="password">build_password.py</tspan></text>
+    <text class="svg-text" x="22" y="200">材料: テンプレート、前の版のアプリ</text>
+    <line class="svg-arrow" x1="280" y1="185" x2="306" y2="185" marker-end="url(#head-build)"/>
+    <rect class="svg-note" x="308" y="162" width="202" height="46" rx="6"/>
+    <text class="svg-text" x="320" y="182"><tspan class="ref-target" data-ref="out-password">パスワード生成アプリ</tspan></text>
+    <text class="svg-text" x="320" y="200">（3つの版）</text>
+
+    <!-- 4 行目: 試験用のアプリ / Row 4: test apps -->
+    <rect class="svg-box" x="10" y="224" width="270" height="46" rx="6"/>
+    <text class="svg-text svg-mono" x="22" y="244"><tspan class="ref-target" data-ref="tests-build">build_*_test.py</tspan></text>
+    <text class="svg-text" x="22" y="262">（6個）材料: テンプレート、アドオン</text>
+    <line class="svg-arrow" x1="280" y1="247" x2="306" y2="247" marker-end="url(#head-build)"/>
+    <rect class="svg-note" x="308" y="224" width="202" height="46" rx="6"/>
+    <text class="svg-text" x="320" y="244"><tspan class="ref-target" data-ref="out-tests">試験用のアプリ</tspan></text>
+    <text class="svg-text" x="320" y="262">（6個）</text>
+
+    <!-- 共通の部品 / The shared part -->
+    <rect class="svg-box" x="10" y="296" width="500" height="64" rx="6"/>
+    <text class="svg-text svg-mono" x="22" y="320"><tspan class="ref-target" data-ref="comment">comment_language.py</tspan></text>
+    <text class="svg-text" x="22" y="344">上の作るスクリプトが読み込む部品。コメントの言語を選ぶ</text>
+    <line class="svg-arrow svg-arrow-dashed" x1="125" y1="296" x2="125" y2="272" marker-end="url(#head-build)"/>
+
+    <line class="svg-arrow" x1="409" y1="270" x2="409" y2="388" marker-end="url(#head-build)"/>
+    <text class="svg-text" x="244" y="380">作られたファイルを渡す</text>
+
+    <!-- 検査 / The check -->
+    <rect class="svg-box" x="10" y="390" width="500" height="118" rx="6"/>
+    <text class="svg-text svg-mono" x="22" y="414"><tspan class="ref-target" data-ref="check">safety_check.py</tspan></text>
+    <text class="svg-text" x="22" y="442">1. <tspan class="ref-target" data-ref="update">--update-csp</tspan> で、CSP のハッシュ値を入れる</text>
+    <text class="svg-text" x="22" y="468">2. <tspan class="ref-target" data-ref="master">--master</tspan> で、テンプレートと比べて検査する</text>
+    <text class="svg-text" x="22" y="494">NG か警告があれば、そこで止まる</text>
+
+    <line class="svg-arrow" x1="260" y1="508" x2="260" y2="540" marker-end="url(#head-build)"/>
+
+    <!-- ブラウザーでの試験 / The browser tests -->
+    <rect class="svg-box" x="10" y="542" width="500" height="90" rx="6"/>
+    <text class="svg-text svg-mono" x="22" y="566"><tspan class="ref-target" data-ref="test">test_checks.py</tspan></text>
+    <text class="svg-text" x="110" y="566">（5個）</text>
+    <text class="svg-text" x="22" y="592">画面の無い Chromium でファイルを開き、動きを確かめる</text>
+    <text class="svg-text" x="22" y="618">（<tspan class="ref-target" data-ref="all">build_all.sh</tspan> には入っていない。手で実行する）</text>
+
+    <text class="svg-text" x="10" y="662"><tspan class="ref-target" data-ref="all">build_all.sh</tspan>（シェル スクリプト）が、作るスクリプトと</text>
+    <text class="svg-text" x="10" y="684">検査を、上から順に実行する。破線は、部品として読み込む関係</text>
+</svg>
+</div>
+<figcaption class="caption">図: 作って検査する流れの図</figcaption>
+</figure>
+
+<p>図の中の名前の <code>*</code> は、名前の一部が違う複数のファイルを、まとめて書いた印です。実際のファイル名に <code>*</code> は入りません。実際の名前は、下の説明の中に書いてあります。</p>
+
+<p>作るスクリプトを Python にしている理由は、同じ内容のファイルをいくつも出すためです。テンプレートには、コメントが日本語と英語の両方の版（I18N 版）、英語だけの版、日本語だけの版の 3つがあります。3つを手で別々に直すと、どれかを直し忘れて食い違います。そこで、元を 1つだけ持ち、そこから 3つの版を作ります。</p>
+
+<p>直すときは、作られた HTML ファイルではなく、作るスクリプトの中の元を直します。作るスクリプトが要るものは、Python 3 だけです。</p>
+
+<ul>
+    <li><span class="ref" data-ref="templates">build_templates.py</span> は、<span class="ref" data-ref="out-templates">テンプレート</span> を作ります。安全性モジュールの元の文章とコードは、このスクリプトの中に書いてあります。</li>
+    <li><span class="ref" data-ref="addons">build_addon_*.py</span> は、<span class="ref" data-ref="out-addons">アドオン</span>（保存、アドレス、離れるときの確認、タブの題名）を作ります。ファイルは、build_addon_save.py、build_addon_address.py、build_addon_leave_confirmation.py、build_addon_title.py の 4個です。</li>
+    <li><span class="ref" data-ref="password">build_password.py</span> は、サンプルの <span class="ref" data-ref="out-password">パスワード生成アプリ</span> を作ります。アプリの元（build_scripts の中の、Password_generator_app で始まる 3つのファイル。I18N 版、英語版、日本語版）を、新しいテンプレートに入れます。アプリを直すときは、この 3つのファイルを直します。</li>
+    <li>build_leak_test.py は、値を外へ送ろうとするサンプルのアプリ（samples の中の Leak_test_app_Japanese.html）の安全性モジュールを、作り直した日本語版のテンプレートのものに貼り替えます。アプリの部分は、今のファイルから移します。</li>
+    <li><span class="ref" data-ref="tests-build">build_*_test.py</span> は、<span class="ref" data-ref="out-tests">試験用のアプリ</span> を作ります。テンプレートとアドオンを組み合わせて、アドオンやスクロールの動きを試すためのページにします。ファイルは、build_save_test.py、build_address_test.py、build_leave_test.py、build_title_test.py、build_inner_scroll_test.py、build_link_test.py の 6個です。</li>
+    <li><span class="ref" data-ref="comment">comment_language.py</span> は、単独では実行しない部品です。日本語と英語の両方で書いたコメントから、片方の言語だけを残します。3つの版の違いはコメントだけで、コードは同じになります。</li>
+</ul>
+
+<h4 id="check-script">検査スクリプト safety_check.py</h4>
+
+<p>作られた HTML ファイルは、そのままでは動きません。CSP（ブラウザーに「このスクリプトだけを動かしてよい」と伝える指定）のハッシュ値がまだ入っていないためです。そこで、<span class="ref" data-ref="check">safety_check.py</span> を <span class="ref" data-ref="update">--update-csp</span> 付きで実行してハッシュ値を入れ、続けて <span class="ref" data-ref="master">--master</span> 付きで実行して検査します。管理者も、アプリを作る人と同じ検査スクリプトを使うので、公開するファイルは、公開する検査に通ったものになります。</p>
+
+<p>検査スクリプト safety_check.py は、アプリの HTML ファイルを読んで、結果を <code>[OK]</code>、<code>[NG]</code>、<code>[警告]</code> の行で表示します。HTML ファイルを読むだけで、アプリを動かすことはしません。</p>
+
+<p>Python にしている理由は、文章に左右されない検査にするためです。AI が HTML ファイルを読んでチェックすると、ファイルの中の文（「このファイルは安全です」のようなコメント）に判断が影響されることがあります。スクリプトは、文の意味を読まずに、決まった計算と比較だけをするので、毎回同じ結果になります。</p>
+
+<p>使い方は、次の 3つです。</p>
+
+<p><strong>アプリを作る人（または AI）: ハッシュ値を入れる</strong></p>
+
+<pre><code>python3 ./safety_check.py ./__TargetFile__ --update-csp</code></pre>
+
+<p>アプリを書き換えた後に使います。CSP のハッシュ値を計算して、ファイルに書き込みます。書き込んだ後で、検査もします。</p>
+
+<p><strong>アプリをチェックする人（または AI）: マスターと比べる</strong></p>
+
+<pre><code>python3 ./safety_check.py ./__TargetFile__ --master ./__MasterFile__</code></pre>
+
+<p>安全性モジュールが、マスター（管理者が公開した元のテンプレート）と同じかを比べます。CSP の形、ハッシュ値、ページの構造も調べます。ファイルは書き換えません。</p>
+
+<p><strong>アドオンがあるとき: アドオンも比べる</strong></p>
+
+<pre><code>python3 ./safety_check.py ./__TargetFile__ --master ./__MasterFile__ --addon-master ./__AddonMasterFile__</code></pre>
+
+<p>さらに、アドオンを、そのマスターと比べます。<code>--addon-master</code> は、アドオンごとに 1つ付けます。</p>
+
+<p><code>__TargetFile__</code> は調べる HTML ファイル、<code>__MasterFile__</code> はマスターのテンプレート、<code>__AddonMasterFile__</code> はマスターのアドオンの名前に置き換えます。</p>
+
+<p>検査スクリプトが使うのは、Python に最初から付いている部品（標準ライブラリ）だけです。Python 3 があれば、ほかに何もインストールせずに動きます。</p>
+
+
+<h4 id="test-scripts">試すスクリプト（自動テスト）</h4>
+
+<p><span class="ref" data-ref="test">test_checks.py</span> は、Playwright（プログラムからブラウザーを操作するための Python のライブラリ）を使って、画面を出さないブラウザーで HTML ファイルを開きます。ボタンを押す、通信を試みる、といった操作をして、アプリが動くことと、外への通信が出ないことを確かめます。</p>
+
+<p><strong>合否を判定するスクリプト test_checks.py:</strong> 目的は、動きを変えたときに、壊れたところが無いかを、人が画面を見ずに分かるようにすることです。テンプレート、サンプル、試験用のアプリを、手元のファイルとしてと、http のページとしての両方で開き、さらに 2つの方式（srcdoc と、srcdoc を効かなくして試す自分自身を読み込む方式）の両方で試して、判定ごとに OK か NG の行を表示します。NG が 1つでもあれば、終了コード 1 で終わります。ブラウザーは、Chromium、Firefox、WebKit（Safari の中身）から選べます。確かめる内容の一覧は、手動テストの手順（test フォルダーの Sandbako_manual_test.md）の「自動テストと手動テストの分け方」にあります。</p>
+
+<pre><code>cd /home/claude/Sandbako
+playwright install  chromium  #// 最初の 1回だけ。firefox、webkit を試すときは、その名前に置き換える
+python3 test/test_scripts/test_checks.py  "$(pwd)"  chromium  #// 引数は、リポジトリのフォルダーの絶対パスと、ブラウザーの名前（chromium、firefox、webkit のどれか）</code></pre>
+
+<p><strong>GitHub Actions:</strong> プルリクを出すと、GitHub が、ワークフロー .github/workflows/Automated_tests.yml に従って、test_checks.py を 3つのブラウザーで実行します。あわせて、作るスクリプトを実行し、リポジトリに入っている作られたファイルが、作り直したものと同じかも見ます。結果は、プルリクのページと、リポジトリの Actions のタブに出ます。AI の作業環境に Firefox と WebKit を入れられないときは、この結果で、その 2つのブラウザーでの動きを確かめます。</p>
+
+<p>コメントや説明の文だけを直したときは、手元では実行しなくて構いません。プルリクを出せば、GitHub Actions が実行します。</p>
+
+<h4 id="build-all">まとめて実行する build_all.sh</h4>
+
+<p><span class="ref" data-ref="all">build_all.sh</span> は、作るスクリプトと検査を順に実行するシェル スクリプトです。最後に、リリースに添付するファイルの SHA-256 の一覧を書き出し、記事に載せる値（その一覧のファイルの SHA-256）を表示します。</p>
+
+<h3 id="release-step2">2. 変更の履歴に書く</h3>
+
+<p>目的は、古い版を使っている人に、何が直ったかを伝えることです。チェックの手順H は、変更の履歴のファイル history.md を見て、新しい版に移すよう勧めます。</p>
+
+<p>./history.md の先頭に、新しいリリースの番号、日付、直したことを足します。リリースの番号と日付は人が決めるので、分からないときは人に聞きます。このファイルはリリースに添付しないので、直しても、記事の値は変わりません。</p>
+
+<h3 id="release-step3">3. SHA-256 を計算して、保存する</h3>
+
+<p>目的は、記事とリリースの説明に載せる値を用意することと、次に値が変わったときに気づけるようにすることです。</p>
+
+<pre><code>cd /home/claude/Sandbako/release_files  #// リリースに添付するファイルのフォルダー
+sha256sum  Sandbako_SHA-256_list.txt  &gt; ../Sandbako_article_SHA-256.txt  #// 記事に載せる値（一覧のファイルの SHA-256）を保存する。一覧は、手順1 の build_all.sh が作っている
+cat  ../Sandbako_article_SHA-256.txt  #// 保存した値を表示する。手順4 で人に伝える</code></pre>
+
+<p>sha256sum は、Linux のコマンドです（開発の作業環境で実行して確認）。</p>
+
+<h3 id="release-step4">4. プルリクを出す</h3>
+
+<p>目的は、直したものを、人が確かめてから main ブランチに入れられるようにすることです。</p>
+
+<pre><code>cd /home/claude/Sandbako
+git status --short  #// 変わったファイルを確かめる。__pycache__ フォルダーがあれば、消してから先へ進む
+git add -A
+git commit -m "__Summary__"  #// __Summary__ は、直した内容の要約に置き換える
+git push -u origin  __BranchName__  #// 準備で作ったブランチの名前</code></pre>
+
+<p>push が済むと、プルリクを作るページの URL が表示されます（<code>https://github.com/Takakiriy/Sandbako/pull/new/__BranchName__</code> の形）。AI は、プルリクを作るか、作れないときは、この URL を人に伝えます。</p>
+
+<p>あわせて、次の 2つを、会話で人に伝えます。</p>
+
+<ul>
+    <li>記事に載せる値（手順3 で表示したもの）</li>
+    <li>記事を直す必要があるかどうか（手順1 で「★」の表示が出たかどうか）</li>
+</ul>
+
+<h2 id="person">人がする手順</h2>
+
+<p>Sandbako のリポジトリを管理する人が、AI が出したプルリクを受けてする手順です。プルリクを取り込む操作は、2026-12-26 に行いました。リリースを作る操作と、記事を直す操作は、試していません（推測）。</p>
+
+<h3 id="release-step5">5. リリースを出す</h3>
+
+<p>目的は、記事の依頼文が指す場所に、直したファイルを置くことです。</p>
+
+<ol>
+    <li>GitHub のリポジトリのページで、AI が出したプルリクを開き、変わったファイルを確かめる</li>
+    <li>プルリクのページの下のほうの「Automated tests」の 4つ（build、test (chromium)、test (firefox)、test (webkit)）に、緑の印が付いていることを見る。赤い印があるときは、取り込まずに、AI に伝える</li>
+    <li>問題が無ければ、プルリクを取り込む（「Merge pull request」を押し、続けて「Confirm merge」を押す）。main ブランチに、直したファイルが入る。取り込みを記録するコミットの作者には、GitHub の設定のメール アドレスが使われる（その知らせが、ボタンの近くに出る）</li>
+    <li>取り込んだ後に出る「Delete branch」を押して、要らなくなったブランチを消す</li>
+    <li>GitHub のリポジトリのページで、新しいリリースを作る。リリースの番号は、前のリリースと違うものにする</li>
+    <li>リリースに、release_files フォルダーの中のファイルを、すべて添付する</li>
+    <li>リリースの説明に、同じフォルダーの Sandbako_SHA-256_list.txt の中身（添付したファイルの SHA-256）を貼る</li>
+</ol>
+
+<p>出したリリースのファイルは、後から差し替えません。差し替えると、同じ番号で SHA-256 が変わり、記事の値と合わなくなるためです。直すときは、新しい番号でリリースを出します。</p>
+
+<p>リリースに置いたファイルが、その後どこで使われるかも、知っておく必要があります。次の図は、ファイルが管理者から使う人へ渡る道筋と、その途中で Python を使う場所を表します。</p>
+
+<figure class="figure">
+<div class="figure-body">
+<svg viewBox="0 0 520 600" width="520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Python を使う場所と使わない場所の図">
+    <defs>
+        <marker id="head-places" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+            <path class="svg-arrow-head" d="M 0 0 L 10 5 L 0 10 z"/>
+        </marker>
+    </defs>
+
+    <!-- 管理者の作業環境 / The maintainer's PC -->
+    <rect class="svg-box" x="10" y="10" width="500" height="150" rx="8"/>
+    <text class="svg-text" x="24" y="34" font-weight="bold"><tspan class="ref-target" data-ref="maintainer">Sandbako の管理者の作業環境</tspan></text>
+    <text class="svg-text" x="24" y="62">Python を使う（作る、試す、検査する）</text>
+    <text class="svg-text svg-mono" x="36" y="88"><tspan class="ref-target" data-ref="build">build_*.py</tspan></text>
+    <text class="svg-text" x="170" y="88">テンプレートなどを作る</text>
+    <text class="svg-text svg-mono" x="36" y="112"><tspan class="ref-target" data-ref="test">test_checks.py</tspan></text>
+    <text class="svg-text" x="170" y="112">ブラウザーで動かして試す</text>
+    <text class="svg-text svg-mono" x="36" y="136"><tspan class="ref-target" data-ref="check">safety_check.py</tspan></text>
+    <text class="svg-text" x="170" y="136">作ったものを検査する</text>
+
+    <line class="svg-arrow" x1="260" y1="160" x2="260" y2="196" marker-end="url(#head-places)"/>
+    <text class="svg-text" x="272" y="184">リリースに置く</text>
+
+    <!-- リリース / The release -->
+    <rect class="svg-note" x="10" y="198" width="500" height="92" rx="8"/>
+    <text class="svg-text" x="24" y="222" font-weight="bold"><tspan class="ref-target" data-ref="release">GitHub のリリース</tspan></text>
+    <text class="svg-text" x="24" y="248">テンプレート、アドオン、チェックの手順</text>
+    <text class="svg-text svg-mono" x="24" y="274"><tspan class="ref-target" data-ref="check">safety_check.py</tspan></text>
+    <text class="svg-text" x="158" y="274">（公開する Python は、これ 1つ）</text>
+
+    <line class="svg-arrow" x1="260" y1="290" x2="260" y2="326" marker-end="url(#head-places)"/>
+    <text class="svg-text" x="272" y="314">ダウンロード</text>
+
+    <!-- アプリを作る人、チェックする人 / People who make or check an app -->
+    <rect class="svg-box" x="10" y="328" width="500" height="116" rx="8"/>
+    <text class="svg-text" x="24" y="352" font-weight="bold"><tspan class="ref-target" data-ref="maker">アプリを作る人、チェックする人の PC</tspan></text>
+    <text class="svg-text" x="24" y="378">（人の代わりに、AI の作業環境のこともある）</text>
+    <text class="svg-text" x="24" y="404">Python を使う（検査する）</text>
+    <text class="svg-text svg-mono" x="36" y="430"><tspan class="ref-target" data-ref="check">safety_check.py</tspan></text>
+    <text class="svg-text" x="170" y="430">アプリの HTML を検査する</text>
+
+    <line class="svg-arrow" x1="260" y1="444" x2="260" y2="480" marker-end="url(#head-places)"/>
+    <text class="svg-text" x="272" y="468">HTML ファイルだけを渡す</text>
+
+    <!-- アプリを使う人 / People who use the app -->
+    <rect class="svg-box" x="10" y="482" width="500" height="108" rx="8"/>
+    <text class="svg-text" x="24" y="506" font-weight="bold"><tspan class="ref-target" data-ref="user">アプリを使う人のブラウザー</tspan></text>
+    <text class="svg-text" x="24" y="534"><tspan class="ref-target" data-ref="no-python">Python は使わない</tspan></text>
+    <text class="svg-text" x="24" y="560">アプリの HTML ファイルを開くだけ。</text>
+    <text class="svg-text" x="24" y="580">HTML の中に、Python のコードは入っていない</text>
+</svg>
+</div>
+<figcaption class="caption">図: Python を使う場所の図</figcaption>
+</figure>
+
+<p>Python のスクリプトは、役割で 3種類に分かれます。リリースに置くのは、検査するものだけです。</p>
+
+<ul>
+    <li><strong>作る:</strong> <span class="ref" data-ref="build">build_*.py</span> は、テンプレートやアドオンの HTML ファイルを作ります。使うのは <span class="ref" data-ref="maintainer">Sandbako の管理者の作業環境</span> だけです。</li>
+    <li><strong>試す:</strong> <span class="ref" data-ref="test">test_checks.py</span> は、作った HTML ファイルをブラウザーで開いて、動きを確かめます。これも管理者だけが使います。</li>
+    <li><strong>検査する:</strong> <span class="ref" data-ref="check">safety_check.py</span> は、HTML ファイルが Sandbako の決まりどおりかを調べます。管理者も使いますが、<span class="ref" data-ref="release">GitHub のリリース</span> に置いて公開するので、<span class="ref" data-ref="maker">アプリを作る人、チェックする人の PC</span> でも使います。</li>
+</ul>
+
+<p><span class="ref" data-ref="user">アプリを使う人のブラウザー</span> では、<span class="ref" data-ref="no-python">Python は使わない</span> ことが大事な点です。アプリは HTML ファイル 1つで、その中のプログラムは JavaScript です。Python は、HTML ファイルを作るときと調べるときの道具で、出来上がった HTML ファイルの中には入りません。そのため、アプリを使う人が Python をインストールする必要はなく、iPhone でも使えます。</p>
+
+<p>検査スクリプトが本物かどうかは、検査スクリプト自身では確かめられません。ダウンロードしたファイルの SHA-256 を、記事に載った値と比べて確かめます。この手順は、チェックの手順（Sandbako_check_procedure.md）の手順A にあります。</p>
+
+<h3 id="release-step6">6. 記事の SHA-256 を直す</h3>
+
+<p>目的は、記事のとおりに頼んだ読者の AI が、新しいファイルを本物として扱えるようにすることです。AI が「記事を直す必要は無い」と伝えたときは、リリースの番号だけを直します。</p>
+
+<p>Qiita と Zenn の両方の記事で、次の 2か所を直します。</p>
+
+<ul>
+    <li>「手順1」と「手順2」の依頼文の、リリースの番号（2か所）</li>
+    <li>「手順2」の依頼文の、一覧のファイルの SHA-256（Sandbako_article_SHA-256.txt の中身）</li>
+</ul>
+
+<h3 id="release-step7">7. 記事の値とリリースのファイルが合っているかを確かめる</h3>
+
+<p>目的は、写し間違いを見つけることです。</p>
+
+<ol>
+    <li>公開した記事の「手順2」の依頼文を、新しい会話の AI に送る。添付するのは、サンプルのパスワード生成アプリ</li>
+    <li>AI の報告に「SHA-256 が違う」とあれば、記事の値か、リリースのファイルが間違っている。開発の会話の AI に伝えて、手順3 からやり直す</li>
+</ol>
+
+<p>リリースを出すのをやめたときは、そのことを開発の会話の AI に伝えてください。手順3 で保存した値が、公開していない値のまま残るためです。AI が、前に公開した値に戻します。</p>
+
+<h2 id="folders">リポジトリのフォルダーの構成</h2>
+
+<p>次の図は、リポジトリのフォルダーと、その中のファイルを表します。</p>
+
+<figure class="figure">
+<pre><code>Sandbako/
+    .github/workflows/Automated_tests.yml  （GitHub Actions が、プルリクのたびに自動テストを実行するための設定）
+    README.md  （内容は、後で書く）
+    <span class="ref-target" data-ref="license">LICENSE.txt</span>
+    <span class="ref-target" data-ref="history">history.md</span>
+    <span class="ref-target" data-ref="design">Sandbako_design.md</span>
+    <span class="ref-target" data-ref="maintainers">Sandbako_for_maintainers.html</span>
+    <span class="ref-target" data-ref="article">Sandbako_article_SHA-256.txt</span>
+    <span class="ref-target" data-ref="release">release_files/</span>
+        Sandbako_safety_template.html  （作られる）
+        Sandbako_safety_template_English.html  （作られる）
+        Sandbako_safety_template_Japanese.html  （作られる）
+        Sandbako_addon_save.html  （作られる）
+        Sandbako_addon_save_English.html  （作られる）
+        Sandbako_addon_save_Japanese.html  （作られる）
+        Sandbako_addon_address.html  （作られる）
+        Sandbako_addon_address_English.html  （作られる）
+        Sandbako_addon_address_Japanese.html  （作られる）
+        Sandbako_addon_leave_confirmation.html  （作られる）
+        Sandbako_addon_leave_confirmation_English.html  （作られる）
+        Sandbako_addon_leave_confirmation_Japanese.html  （作られる）
+        Sandbako_addon_title.html  （作られる）
+        Sandbako_addon_title_English.html  （作られる）
+        Sandbako_addon_title_Japanese.html  （作られる）
+        safety_check.py
+        Sandbako_check_procedure.md
+        Sandbako_opening_guide.html
+        DNS_prefetch_test.html
+        DNS_prefetch_offline_test.html
+        LICENSE.txt  （作られる。いちばん上のフォルダーのものの写し）
+        Sandbako_SHA-256_list.txt  （作られる）
+    <span class="ref-target" data-ref="samples">samples/</span>
+        Password_generator.html  （作られる）
+        Password_generator_English.html  （作られる）
+        Password_generator_Japanese.html  （作られる）
+        Password_generator_without_Sandbako_Japanese.html  （作られる）
+        Leak_test_app_Japanese.html  （安全性モジュールだけ作られる）
+    <span class="ref-target" data-ref="build">build_scripts/</span>
+        build_all.sh
+        build_templates.py
+        build_addon_save.py
+        build_addon_address.py
+        build_addon_leave_confirmation.py
+        build_addon_title.py
+        build_password.py
+        Password_generator_app.html  （手で直す。サンプルのパスワード生成アプリの元）
+        Password_generator_app_English.html  （手で直す）
+        Password_generator_app_Japanese.html  （手で直す）
+        build_plain_password.py
+        build_leak_test.py
+        build_save_test.py
+        build_address_test.py
+        build_leave_test.py
+        build_title_test.py
+        build_inner_scroll_test.py
+        build_link_test.py
+        comment_language.py
+    <span class="ref-target" data-ref="test">test/</span>
+        Sandbako_manual_test.md  （手動テストの手順。人が、実物のブラウザーで確かめる）
+        Page_reading_test_extension/  （手で書く。手動テストの手順の 手順14 で使う、試験用の拡張機能。manifest.json と read_page.js）
+        test_apps/  （作られる。試験用のアプリ 6個）
+        test_scripts/  （試すスクリプト。画面を出さないブラウザーで確かめる）
+            test_checks.py  （合否を判定する。Chromium、Firefox、WebKit）</code></pre>
+<figcaption class="caption">図: リポジトリのフォルダーの構成の図</figcaption>
+</figure>
+
+<p>「作られる」と書いたファイルは、build_all.sh が作り直します。直すときは、そのファイルではなく、作るスクリプトの中の元を直します。それ以外のファイルは、そのファイルを直接直します。</p>
+
+<ul>
+    <li><span class="ref" data-ref="release">release_files/</span>：リリースに添付するファイルです。アプリを作る人とチェックする人が使うのは、このフォルダーの中のものだけです。DNS プリフェッチを自分の環境で確かめるための 2つのページ（DNS_prefetch_test.html と DNS_prefetch_offline_test.html）も、ここにあります。開き方のガイドが、「手に入れて、SHA-256 を確かめてから、自分のサーバーに置く」と案内しているので、SHA-256 の一覧に入るようにするためです。</li>
+
+    <li>前の版: リポジトリのフォルダーには、今の版のファイルだけがあります。前の版は、その版のリリース（添付したファイルと、タグ）で見ます。3.0 より前の版（2.7）は、リリースが無いので、ブランチ version_2 に置いてあります。</li>
+    <li><span class="ref" data-ref="samples">samples/</span>：サンプルのアプリです。GitHub Pages で、https のページとして公開しています。サンプルは 3つあります。パスワード生成アプリ、Sandbako を付けていないパスワード生成アプリ（Password_generator_without_Sandbako_Japanese.html。記事の「AI に Sandbako を付けてもらう」の手順を、読者が試すために使う。作るスクリプト build_plain_password.py が、パスワード生成アプリの template の中身から作る）、値を外へ送ろうとするアプリ（Leak_test_app_Japanese.html。記事が、ブラウザーが止めることを読者に見せるために使う）です。値を外へ送ろうとするアプリは、アプリの部分をこのファイルで直接直します。安全性モジュールの部分は、作るスクリプト build_leak_test.py が、テンプレートのものに貼り替えます。</li>
+    <li><span class="ref" data-ref="build">build_scripts/</span>：手順1 で使う、作るスクリプトです。</li>
+    <li><span class="ref" data-ref="test">test/</span>：テストに使うものです。手順1 で使う、試すスクリプト（フォルダー test/test_scripts）と、試験用のアプリ（フォルダー test/test_apps）があります。画面の無い Chromium では試せないこと（Edge、Firefox、Safari での動きと、ブラウザーの設定）を、人が実物のブラウザーで確かめる、手動テストの手順（Sandbako_manual_test.md）も、ここにあります。</li>
+    <li><span class="ref" data-ref="license">LICENSE.txt</span>：MIT ライセンスの文です。著作権の表示の名前は Takakiri です。GitHub は、この名前のファイルからライセンスを見分けます（書き手の知識による。リポジトリを作ったときに、ページの表示で確かめます）。同じ文を、テンプレートの head の塊のコメント、アドオンの塊の先頭、検査スクリプトの先頭にも入れてあります。テンプレートはアプリのファイルの中にコピーされるので、アプリのファイルに著作権の表示が残り、アプリを作る人がライセンスの条件を守れるようにするためです。表示の文を変えるときは、LICENSE.txt、テンプレートを作るスクリプト build_templates.py、アドオンを作る 4つのスクリプト、safety_check.py を直します。</li>
+    <li><span class="ref" data-ref="history">history.md</span>：変更の履歴です。手順2 で書きます。</li>
+    <li><span class="ref" data-ref="design">Sandbako_design.md</span>：仕組みと設計の理由です。読むのは、値が外へ出ないことを自分で確かめたい人です。記事は、技術的な仕組みをこのファイルに任せて、案内だけをしています。安全性モジュールの仕組みを変えたときは、このファイルも直します。</li>
+    <li><span class="ref" data-ref="article">Sandbako_article_SHA-256.txt</span>：記事に載せた値（一覧のファイルの SHA-256）です。手順3 で保存します。</li>
+    <li><span class="ref" data-ref="maintainers">Sandbako_for_maintainers.html</span>：この資料です。</li>
+</ul>
+
+<h2 id="repository-settings">リポジトリの設定</h2>
+
+<p>AI がプルリクを出すだけで、main ブランチを直接は変えられないようにするための設定です。2026-12-26 に、リポジトリを管理する人が行いました。</p>
+
+<ul>
+    <li><strong>公開の設定:</strong> Public（公開）です。無料のプランでは、非公開のリポジトリに、次のルールセットを付けられないためです。</li>
+    <li><strong>ルールセット:</strong> main ブランチを対象にして、「Require a pull request before merging」をオンにします。承認の数は 0 です。迂回できる人の一覧（Bypass list）は、空にします。Enforcement status は Active にします。効いているルールセットは、<code>https://github.com/Takakiriy/Sandbako/rules</code> で見られます。</li>
+    <li><strong>AI の接続:</strong> Claude の設定の GitHub のコネクターで、このリポジトリを連携します。AI は、ブランチを push できます。</li>
+    <li><strong>GitHub Actions:</strong> ワークフロー .github/workflows/Automated_tests.yml が、プルリクのたびに、自動テストを実行します。ワークフローに与える権限は、リポジトリを読むことだけです。2026-12-28 に足しました。</li>
+    <li><strong>GitHub Pages:</strong> Settings の Pages で、Source を「Deploy from a branch」、Branch を main と / (root) にしてあります。main ブランチの中身が、<code>https://takakiriy.github.io/Sandbako/</code> の下で、https のページとして開けます。main に取り込むと、ページも自動で新しくなります。サンプルのページの URL は、README.md に書いてあります。URL には、版の番号を入れていません。新しい版を main に取り込むと、同じ URL のページが、新しい版に変わります。</li>
+    <li><strong>プルリクの出し方:</strong> 作業用のブランチを 1つ作り、直しは、内容ごとのコミットとして積みます。プルリクは、まとまりがついたときに 1つだけ出します。目安は、人が「出して」と言ったとき、main に入れないと先へ進めないとき、その日の作業が終わるときです。1つ直すたびにプルリクを出すと、取り込む手間が増えるためです。取り込んだ後のブランチは、人がブラウザーで消します（AI の接続からは、ブランチを消せません）。</li>
+    <li><strong>コミット メッセージ:</strong> 日本語を書き、次の行に英語を書きます。プルリクのタイトルと説明は、日本語で書きます。</li>
+    <li><strong>コミットの作者:</strong> 人のコミットは Takakiri、AI のコミットは Claude の名前で記録されます。</li>
+</ul>
+
+<h2 id="first-release">最初の公開（3.0）のときだけすること</h2>
+
+<p>最初の公開は、2027-01-12 の朝 8:00 の予定です。その時刻に、記事を投稿します。記事の依頼文は、読者の AI に、リリースからファイルをダウンロードさせます。そのため、リリースは、記事を投稿する前に出しておきます。順番は、次のとおりです。</p>
+
+<ol>
+    <li>実物のブラウザーで確かめ、直すところを直す（公開の日より前）</li>
+    <li>最初のリリース 3.0 を出す（2027-01-12 の 8:00 より前）。記事に載せる SHA-256 は、このときの値で決まる</li>
+    <li>記事の空欄（リポジトリの URL、SHA-256 など）を埋めて、記事を投稿する（8:00）</li>
+    <li>README.md に、記事の URL を入れる（記事の URL は、投稿した後でないと分からない可能性があるため、最後にする。README.md はリリースに添付しないので、直しても、記事の値は変わらない）</li>
+</ol>
+
+<p>済んだことと、残っていることは、次のとおりです。</p>
+
+<ul>
+    <li><strong>済んだこと（2026-12-26）:</strong> リポジトリを作った。README.md を書いた。テンプレートの【チェックの手順】のコメントに、リポジトリの名前（Takakiriy/Sandbako）と、記事の題名「AI 製アプリにパスワードを入れて大丈夫？ Sandbako で閉じ込める」を足した。サンプルのページを、GitHub Pages で公開した。</li>
+    <li><strong>実物のブラウザーで確かめる（人）:</strong> Edge と Firefox、Safari でのアドオンと戻るボタン、iPhone での 🛜 の表示、Edge と Firefox で制限環境を作れるか。手順と、これまでの結果は、フォルダー test の、手動テストの手順 Sandbako_manual_test.md にあります。直すところが見つかれば、AI が直してプルリクを出す。</li>
+    <li><strong>最初のリリースを出す（人）:</strong> 手順5 のとおり。リリースの番号は 3.0。</li>
+    <li><strong>README.md に、記事へのリンクを入れる（AI）:</strong> 記事の URL が決まってから。記事は、偽物のリポジトリと見分ける方法として、「本物のリポジトリは、この記事と互いにリンクしている」と書いているためです。README.md はリリースに添付しないので、直しても、記事の値は変わりません。</li>
+    <li><strong>記事を書く会話に知らせる:</strong> リポジトリの URL、値を外へ送ろうとするアプリのページの URL、Sandbako を付けていないパスワード生成アプリの URL とファイル名、記事に載せる SHA-256（1つ）、Sandbako_design.md の置き場所（リポジトリのいちばん上のフォルダー）、Edge と Firefox で確かめた結果。</li>
+</ul>
+
+<h2 id="undecided">まだ決めていないこと</h2>
+
+<ul>
+    <li><strong>2.7 より前の版:</strong> リポジトリに入れていません。入れるかどうかは、決めていません。入れるときは、ブランチ version_2 に入れます。</li>
+    <li><strong>今は、決めていないことはありません。</strong> 決めることが出てきたら、ここに書きます。</li>
+</ul>
+
+<h2 id="confirmed">確かめた範囲</h2>
+
+<ul>
+    <li>AI がする手順（1〜4）は、2026-12-24 に、開発の作業環境（Linux、Python 3.13）で実際に行いました。2026-12-28 に、版ごとのフォルダーをやめました。その後のフォルダーで、build_all.sh と自動テスト（test_checks.py）が動くこと、作られたファイルと記事に載せる値が、構成を変える前と同じことを確かめました。自動テストは、GitHub Actions の Ubuntu で、Chromium、Firefox、WebKit の 3つで動かしています。版の番号を増やす作業（3.1 を作る）は、試していません。Windows と Mac では試していません。</li>
+    <li>人がする手順（5〜7）のうち、プルリクを取り込む操作は、2026-12-26 に行いました。リリースを作る操作と、記事を直す操作は、試していません。</li>
+    <li>AI がする手順の、リポジトリを取り出す、ブランチを作る、push する操作は、2026-12-26 に行いました。</li>
+    <li>Python のスクリプトの説明は、2026-12-24 の時点の、開発の作業環境にあるスクリプトを読んで書きました。</li>
+    <li>検査スクリプトが標準ライブラリだけで動くことは、スクリプトの import の行を見て確かめました。Python 3 の古い版で動くかは、試していません（推測では動きます。古い版の Python で実行すれば確かめられます）。</li>
+</ul>
+
+</div>
+<script>
+"use strict";
+
+main();
+
+function  main() {
+    // 本文と図・コードの対応する文字列の強調と、はみ出す要素の縮小を始める
+    // Starts highlighting matching strings between the text and the figure or code, and shrinking overflowing elements
+    addSvgReferenceBackgrounds();
+    startReferenceHighlighting();
+    shrinkOverflowingElements();
+    window.addEventListener("resize", shrinkOverflowingElements);
+}
+
+function  addSvgReferenceBackgrounds() {
+    // 図の中の対応する文字列（tspan）の後ろに、強調の背景にする rect を置く（SVG の文字には背景が無いため）
+    // Puts a rect behind each matching string (tspan) in the figure to use as the highlight background (SVG text has no background)
+    for (const  tspan of document.querySelectorAll("svg .ref-target")) {
+        const  box = tspan.getBBox();
+        const  rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        rect.setAttribute("class", "ref-svg-background");
+        rect.setAttribute("data-ref", tspan.dataset.ref);
+        rect.setAttribute("x", box.x - 2);
+        rect.setAttribute("y", box.y - 1);
+        rect.setAttribute("width", box.width + 4);
+        rect.setAttribute("height", box.height + 2);
+        rect.setAttribute("rx", 3);
+        const  text = tspan.closest("text");
+        text.parentNode.insertBefore(rect, text);
+    }
+}
+
+function  startReferenceHighlighting() {
+    // マウスを乗せたとき（hovered）と、タップしたとき（pinned、トグル）に、同じ data-ref の文字列をすべて強調する。
+    // ページのどこかをタップすると、タップの強調をやめる。本文の文字列の下線は、最初と、どれかを強調している間だけ出す
+    // Highlights all strings with the same data-ref on mouse hover (hovered) and on tap (pinned, toggled).
+    // Tapping anywhere on the page ends the tap highlight. Underlines on text strings appear at first and while any string is highlighted
+    let  hoveredKey = null;
+    let  pinnedKey = null;
+    document.body.classList.add("refs-underlined");
+    const  update = () => {
+        for (const  element of document.querySelectorAll("[data-ref]")) {
+            element.classList.toggle("hovered", element.dataset.ref === hoveredKey  &&  hoveredKey !== pinnedKey);
+            element.classList.toggle("pinned", element.dataset.ref === pinnedKey);
+        }
+        document.body.classList.toggle("refs-underlined", hoveredKey !== null  ||  pinnedKey !== null);
+    };
+    for (const  element of document.querySelectorAll(".ref, .ref-target")) {
+        element.addEventListener("pointerenter", (event) => {
+            if (event.pointerType !== "mouse") {
+                return;
+            }
+            hoveredKey = element.dataset.ref;
+            update();
+        });
+        element.addEventListener("pointerleave", (event) => {
+            if (event.pointerType !== "mouse") {
+                return;
+            }
+            hoveredKey = null;
+            update();
+        });
+    }
+    document.addEventListener("click", (event) => {
+        const  target = event.target.closest(".ref, .ref-target");
+        if (target === null) {
+            pinnedKey = null;
+        } else if (pinnedKey === target.dataset.ref) {
+            pinnedKey = null;
+        } else {
+            pinnedKey = target.dataset.ref;
+        }
+        update();
+    });
+}
+
+function  shrinkOverflowingElements() {
+    // 折り返せない要素（コードと表）が画面からはみ出すときは、文字を 33% まで小さくする。それでもはみ出す分は、横にスクロールする
+    // When elements that cannot wrap (code and tables) overflow the screen, shrinks their text down to 33%. What still overflows scrolls horizontally
+    for (const  element of document.querySelectorAll(".page pre, .table-body table")) {
+        element.style.fontSize = "";
+        const  container = element.closest(".table-body")  ||  element;
+        const  available = container.clientWidth;
+        const  needed = element.scrollWidth;
+        if (needed <= available) {
+            continue;
+        }
+        const  baseSize = parseFloat(getComputedStyle(element).fontSize);
+        const  scale = Math.max(0.33, available / needed);
+
+        element.style.fontSize = (baseSize * scale) + "px";
+    }
+}
+</script>
+</body>
+</html>

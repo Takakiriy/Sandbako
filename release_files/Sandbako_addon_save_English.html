@@ -1,0 +1,299 @@
+<!-- AI-generated code -->
+<!-- The master of the Sandbako 3.0 add-on "save". Paste the block below (from "begins" to "ends") as is at the end of body of the page that uses it,
+     after the body block of the safety module (the core module). The block has no file-specific parts, so do not rewrite it.
+     The add-on has an I18N edition, an English edition (_English), and a Japanese edition (_Japanese). Only the comment language differs. Use the edition of the same language as the template.
+     After pasting, fill in the CSP hashes with python3 safety_check.py __File__ --update-csp,
+     and check with python3 safety_check.py __File__ --master __CoreMaster__ --addon-master Sandbako_addon_save_English.html -->
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     Sandbako 3.0 add-on: save (body block) begins
+     [Hole opened] The core module blocks downloads. With this add-on, the parent page saves a file passed by the app to the device.
+     A request right after the user operates the page (such as pressing a button in the app) is saved at once. Other requests are shown in the top bar and saved only when the user presses "Save" there. The app decides the content of the saved file, so write a "Save:" line in the app check items,
+     stating what is saved and what must not be mixed in.
+     [What the mechanism prevents]
+     - Requests from anything other than the app iframe are not accepted
+     - Nothing is saved without a user operation (checked with navigator.userActivation.isActive. Browsers without it always wait for "Save" in the top bar)
+     - Requests arriving within 1 second after an immediate save wait for "Save" in the top bar (prevents saving many files at once from one operation)
+     - Invisible control and format characters (such as U+202E) are removed from the file name, / \ : * ? " < > | are replaced with _, and it is cut to 100 characters (prevents disguised extensions)
+     - Files larger than 256 MB are not accepted
+     - "Save" in the top bar saves only the last received file. On receiving one, the display is replaced and "Save" is disabled for 1 second (prevents a swap just before pressing)
+     - The file type (MIME type) set by the app is discarded and replaced with application/octet-stream (so the browser saves the file instead of opening it in place)
+     [What the mechanism cannot prevent]
+     - The purpose of the operation is unknown. A bad app can also save when a button unrelated to saving is pressed. The browser's download display shows that a file was saved
+     - When the user opens a saved file, it runs outside Sandbako (an .html or .svg file runs in the browser, scripts included). The extension is kept even when cutting to 100 characters,
+       so write the extension of saved files in the "Save:" line of the app check items
+     [How the app uses it]
+     parent.postMessage({ "safetySave": { "blob": __Blob__, "name": __FileName__ } }, "*");
+     - A request made while handling a click on a button etc. is saved at once. When time has passed since the click (about 5 seconds in Chrome), it waits for "Save" in the top bar,
+       so finish long processing (such as encryption) first, and make the request on the click of a save button
+     - When waiting for "Save" in the top bar, the file name, size, and a "Save" button appear there. They are placed at the left end of the bar (left of "Safety of this file"; the lower row on narrow screens),
+       and "Restricted setup recommended" stays at the top right corner
+     - Example lines for the app check items ("File-specific: app check items" in the head block). safety_check.py reports NG if the "Save:" line is missing
+           Save: Only the Base64 of the encrypted result (extension .txt). Plaintext and keys are not mixed in
+     - Works the same in the self-loading method
+     Classes and ids start with safety-save, and functions start with safetySave
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- Copyright (c) 2027 Takakiri
+     MIT License. The full license text is in the head block of the Sandbako core module in the same file. -->
+<style>
+    /* The save area in the top bar. Hidden until a file is received */
+    .safety-save {
+        display: none;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.2em 0.6em;
+        padding: 0 0.5em;
+        border-radius: 4px;
+        color: var(--safety-resolved-text);
+        background: var(--safety-resolved-page-background);
+    }
+    .safety-save.safety-save-visible {
+        display: inline-flex;
+    }
+    .safety-save-name {
+        overflow-wrap: anywhere;
+        font-weight: bold;
+    }
+    .safety-save-button {
+        padding: 0.15em 0.9em;
+        border: 1px solid var(--safety-resolved-border);
+        border-radius: 4px;
+        background: var(--safety-resolved-button-background, var(--safety-resolved-box-background));
+        color: var(--safety-resolved-text);
+        font: inherit;
+        cursor: pointer;
+    }
+    .safety-save-button:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+</style>
+<script>
+function  safetySaveMain() {
+    // In the parent page, accepts save requests from the app. Saves at once right after a user operation, otherwise when "Save" in the top bar is pressed. Does nothing inside the frame of the self-loading method (the app side)
+    if (window !== window.top) {
+        return;
+    }
+    const  language = document.documentElement.dataset.safetyNoticeLanguage  ||  document.documentElement.lang;
+    const  bar = safetySaveCreateBar(language);
+    let  pending = null;
+    let  enableTimer = 0;
+    let  lastImmediateSave = -Infinity;
+    window.addEventListener("message", (event) => {
+        const  frame = document.querySelector(".safety-app-frame");
+        if (frame === null  ||  event.source !== frame.contentWindow) {
+            return;
+        }
+        const  request = safetySaveParseRequest(event.data);
+        if (request === null) {
+            return;
+        }
+        clearTimeout(enableTimer);
+        if (request.blob.size > safetySaveMaximumBytes) {
+            pending = null;
+            safetySaveShowTooLarge(bar, language, request.blob.size);
+            return;
+        }
+
+        pending = { "blob": request.blob, "name": safetySaveSanitizeFileName(request.name) };
+        if (safetySaveIsUserOperating()  &&  performance.now() - lastImmediateSave > 1000) {
+            lastImmediateSave = performance.now();
+            safetySaveDownload(pending);
+            pending = null;
+            bar.area.classList.remove("safety-save-visible");
+            return;
+        }
+        safetySaveShowPending(bar, language, pending);
+        bar.button.disabled = true;
+        enableTimer = setTimeout(() => { bar.button.disabled = false; }, 1000);
+    });
+    bar.button.addEventListener("click", () => {
+        if (pending === null) {
+            return;
+        }
+
+        safetySaveDownload(pending);
+        pending = null;
+        bar.area.classList.remove("safety-save-visible");
+    });
+    safetySaveAddNotice();
+}
+
+function  safetySaveIsUserOperating() {
+    // Whether the user has just operated the page (click or key input). The browser also counts operations inside the app iframe as operations on the parent page
+    return  navigator.userActivation !== undefined  &&  navigator.userActivation.isActive;
+}
+
+function  safetySaveCreateBar(
+    // Adds the save area (file name, size, and "Save" button) to the top bar (.safety-link-line)
+    language,  // The display language code
+)  // { area, label, name, size, button }
+{
+    const  area = document.createElement("span");
+    area.className = "safety-save";
+    const  label = document.createElement("span");
+    const  name = document.createElement("span");
+    name.className = "safety-save-name";
+    const  size = document.createElement("span");
+    const  button = document.createElement("button");
+    button.type = "button";
+    button.className = "safety-save-button";
+    button.textContent = (language === "ja") ? "保存" : "Save";
+    area.append(label, name, size, button);
+
+    document.querySelector(".safety-link-line").prepend(area);  // Placed first in the bar. The bar uses wrap-reverse, so the last item "Restricted setup recommended" stays at the top right corner
+    return  { "area": area, "label": label, "name": name, "size": size, "button": button };
+}
+
+function  safetySaveParseRequest(
+    // Takes the save request (Blob and file name) from data received by postMessage. null if the shape differs
+    data,  // event.data
+)  // { blob, name } or null
+{
+    if (data === null  ||  typeof data !== "object") {
+        return  null;
+    }
+    const  request = data.safetySave;
+    if (request === null  ||  typeof request !== "object") {
+        return  null;
+    }
+    if (! (request.blob instanceof Blob)  ||  typeof request.name !== "string") {
+        return  null;
+    }
+    return  { "blob": request.blob, "name": request.name };
+}
+
+function  safetySaveSanitizeFileName(
+    // Removes characters that disguise the display or extension, and characters not allowed in paths or file systems, and cuts to 100 characters. "download" if empty
+    rawName,  // The file name passed by the app
+)  // The file name used for saving
+{
+    let  name = rawName.normalize("NFC");
+    name = name.replace(/[\u0000-\u001F\u007F-\u009F\u00AD\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, "");
+    name = name.replace(/[\/\\:*?"<>|]/g, "_");
+    name = name.replace(/^[.\s]+/, "").replace(/[.\s]+$/, "");
+    if (name.length > 100) {
+        const  dot = name.lastIndexOf(".");
+        let  extension = "";
+        if (dot > 0  &&  name.length - dot <= 11) {
+            extension = name.slice(dot);
+        }
+        name = name.slice(0, 100 - extension.length) + extension;
+    }
+    if (name === "") {
+        name = "download";
+    }
+    return  name;
+}
+
+function  safetySaveShowPending(
+    // Shows the name and size of the file to save in the top bar
+    bar,       // The return value of safetySaveCreateBar
+    language,  // The display language code
+    pending,   // { blob, name }
+)
+{
+    bar.label.textContent = (language === "ja") ? "保存するファイル:" : "File to save:";
+    bar.name.textContent = pending.name;
+    bar.size.textContent = "(" + safetySaveFormatBytes(pending.blob.size) + ")";
+    bar.button.hidden = false;
+
+    bar.area.classList.add("safety-save-visible");
+}
+
+function  safetySaveShowTooLarge(
+    // Shows in the top bar that the file was too large and not accepted
+    bar,       // The return value of safetySaveCreateBar
+    language,  // The display language code
+    bytes,     // The size of the received file
+)
+{
+    bar.label.textContent = (language === "ja") ? "大きすぎるため保存できません:" : "Too large to save:";
+    bar.name.textContent = "";
+    bar.size.textContent = safetySaveFormatBytes(bytes);
+    bar.button.hidden = true;
+
+    bar.area.classList.add("safety-save-visible");
+}
+
+function  safetySaveDownload(
+    // Saves the received Blob with the download attribute of an a element
+    pending,  // { blob, name }
+)
+{
+    const  url = URL.createObjectURL(new Blob([ pending.blob ], { "type": "application/octet-stream" }));
+    const  link = document.createElement("a");
+    link.href = url;
+    link.download = pending.name;
+    link.hidden = true;
+    document.body.append(link);
+
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+function  safetySaveAddNotice() {
+    // Adds the explanation of this add-on at the end of the notice (.safety-box). The language follows the lang of each notice
+    for (const  box of document.querySelectorAll(".safety-box")) {
+        const  texts = safetySaveNoticeTexts[box.getAttribute("lang")]  ||  safetySaveNoticeTexts["en"];
+        const  heading = document.createElement("p");
+        heading.className = "safety-heading";
+        heading.textContent = texts.heading;
+        const  list = document.createElement("ul");
+        list.className = "safety-list";
+        for (const  item of texts.items) {
+            const  line = document.createElement("li");
+            line.textContent = item;
+            list.append(line);
+        }
+
+        box.querySelector(".safety-footer").before(heading, list);
+    }
+}
+
+function  safetySaveFormatBytes(
+    // Turns a byte count into a readable string with units
+    bytes,  // Byte count
+)  // e.g. "12.3 KB"
+{
+    const  units = [ "B", "KB", "MB", "GB" ];
+    let  value = bytes;
+    let  index = 0;
+    while (value >= 1024  &&  index < units.length - 1) {
+        value /= 1024;
+        index += 1;
+    }
+    return  ((index === 0) ? String(value) : value.toFixed(1)) + " " + units[index];
+}
+
+const  safetySaveMaximumBytes = 256 * 1024 * 1024;  // The largest file size accepted
+const  safetySaveNoticeTexts = {
+    "ja": {
+        "heading": "アドオン: 保存",
+        "items": [
+            "このファイルは、保存のアドオンを使っています。アプリのボタンを押すなどの操作をした直後に、アプリが渡したファイルを端末に保存します（「ダウンロード」を止める保証の例外です）。保存したことは、ブラウザーのダウンロードの表示で分かります",
+            "操作から時間がたったときや、続けて保存しようとしたときは、すぐには保存せず、上端の帯にファイル名とサイズを出します。帯の「保存」を押したときだけ保存します",
+            "ファイルの中身に何が入るかは、アプリのコードで決まります",
+            "本物の保存の欄は、上端の帯の「このファイルの安全性」の左（狭い画面では下）にだけ出ます。アプリの画面の中にある似た表示は、アプリが描いたものです",
+            "保存したファイルを開くと、Sandbako の外で動きます。ファイル名の拡張子が、アプリの説明（.txt など）のとおりかを確かめてから開いてください。.html や .svg のファイルは、開くとスクリプトが動くことがあります",
+            "平文や秘密の値を保存するときは、保存先が iCloud などで同期されていないことを確かめてください。同期されていると、ネットワークにつないだときに送られます。iPhone では、設定 > アプリ > Safari > ダウンロード で「このiPhone内」を選びます"
+        ]
+    },
+    "en": {
+        "heading": "Add-on: save",
+        "items": [
+            "This file uses the save add-on. Right after an operation such as pressing a button in the app, the file passed by the app is saved to the device (an exception to the guarantee that blocks downloads). The browser's download display shows that a file was saved",
+            "When time has passed since the operation, or when the app tries to save repeatedly, the file is not saved at once; the top bar shows the file name and size, and it is saved only when you press \"Save\" there",
+            "What goes into the file is decided by the app code",
+            "The real save area appears only to the left of \"Safety of this file\" in the top bar (below it on narrow screens). Similar displays inside the app screen are drawn by the app",
+            "A saved file runs outside Sandbako when you open it. Before opening it, check that the file name extension matches what the app describes (such as .txt). .html and .svg files may run scripts when opened",
+            "When saving plaintext or secret values, make sure the save location is not synced to iCloud or similar. If it is synced, the file is sent when the device goes online. On iPhone, choose \"On My iPhone\" in Settings > Apps > Safari > Downloads"
+        ]
+    }
+};
+
+safetySaveMain();  // Called after the constants above are defined
+</script>
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     Sandbako 3.0 add-on: save (body block) ends
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->

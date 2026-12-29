@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<!-- AI-generated code -->
+<!-- Sandbako 3.0 のテンプレート（日本語版）。安全性の説明は「安全性モジュール」（Sandbako のモジュール）として、head の塊と body の塊の 2つにまとめてある。
+     アプリは template（id="safety-app"）に書き、モジュールがそれを sandbox の iframe の中で動かす。
+     日本語版は、説明を日本語だけで表示する。英語と切り替えるときは、日本語版でない方のテンプレートを使う。
+     このファイルは、モジュールの使い方を示すサンプルのページでもある。template の中は、作るページに合わせて書き換えてよい。
+
+     【新しいページを作るとき】
+     このファイルをコピーし、template（id="safety-app"）の中にアプリを書き、「このファイル固有」の印の間を書き換える。
+     - ファイル名は、アプリの名前にする（例: File_encryptor_Japanese.html）。Sandbako は付けない（Sandbako は安全性モジュールと、このテンプレートの名前）。
+       名前の最後の言語（_Japanese、_English）は、同じアプリのほかの言語の版と区別したいときに付ける。付けなくてもよい
+     - このコメント（ファイルの先頭の、テンプレートの使い方）は、アプリの短い説明に置き換えてよい。head の塊と body の塊の中のコメントは、変えない（マスターと比べる対象のため）
+     - template の中には、html・head・body の要素と DOCTYPE を書かず、style 要素、script 要素、本文の要素をそのまま並べる
+     - アプリの中では、通信、外部のファイルの読み込み、ブラウザーへの保存、ページの移動、新しいウィンドウ、ダウンロード、iframe は使えない。
+       クリップボードへの書き込みは、ボタンを押したときなどの操作の中でだけ使える（Clipboard API は使えないので、document.execCommand("copy") を使う）
+       execCommand("copy") は選択している範囲をコピーするので、先に選択する。input と textarea は element.select() で選ぶ。ほかの要素は次のようにする
+         const  range = document.createRange();  range.selectNodeContents(element);
+         getSelection().removeAllRanges();  getSelection().addRange(range);  document.execCommand("copy");  getSelection().removeAllRanges();
+     - ページ内のリンク（href="#id"）は、見張りのスクリプトがその要素までスクロールさせ、戻るボタンで戻れるように閲覧履歴に項目を足す。CSS の :target は効かない（URL の # が変わらないため）
+     - 上端の帯は、アプリの上に重なる（空いている部分にはアプリが見える）。アプリの文書には、CSS の変数 --safety-bar-height（帯の高さ）と
+       --safety-bar-free-width（画面の左端から、帯の中の一番左のものまでの空いている幅）が入り、変わるたびに window にイベント safetybarchange が出る。
+       画面の上端に置くもの（道具の行など）は、幅が --safety-bar-free-width に収まるなら上端に、収まらないなら top: var(--safety-bar-height) に置く。
+       本文の先頭には、padding-top: var(--safety-bar-height, 0px) などで、帯の高さの分の余白を空ける
+     - スクロールは iframe の中でするので、アプリの中の position: fixed、sticky、vh は、普通のページと同じく見えている範囲に付く。
+       ただし、印刷のときは iframe をアプリの文書の高さに広げるので、高さを 100vh にした要素があると、印刷が途中で切れる（min-height: 100vh は問題ない）
+     - アプリの script 要素は、srcdoc の方式では読み込みの途中で、自分自身を読み込む方式では template の中身がすべてそろった後で動く。
+       どちらでも動くように、script 要素は使う要素の後に置くか、DOMContentLoaded を待つ
+     - コアモジュール（このモジュール）が止めるものが要るときは、アドオンを使う。アドオンは、そのマスターのファイルの先頭のコメントに従って、塊をそのまま貼る。
+       そのときは、仕組みで防げること（モジュールの側）と、アプリのチェック項目で判断すること（アプリの側）を分けて書く
+     - アプリの本文に背景色を付けたときは、同じ色を、body の塊の「このファイル固有: ページの色」で --safety-page-background にも書く（上端の帯の行の色がそろう）
+     - アプリのチェック項目は、出力の経路（クリップボードへのコピー、画面の表示）ごとに、何を出すか、何を混ぜないかを書く。使わない経路には「使わない」と書く
+     - 表示の言語は、アプリのスクリプトで safetyNoticeLanguage() を呼ぶと分かる（日本語版では、いつも "ja"）
+     - 書き終えたら、python3 safety_check.py __File__ --update-csp で CSP のハッシュ値を入れ、python3 safety_check.py __File__ で調べる
+
+     【既存のページを移すとき（既存の HTML アプリに Sandbako を付けるとき）】
+     「アプリに Sandbako を付ける」とは、このファイルをコピーし、コピーの template の中身を、そのアプリの中身で置き換えることをいう。アプリのファイルに、このファイルの一部を書き足すのではない。
+     ページの head の style 要素と script 要素、body の中身を、template の中へ移す。題名（title 要素）も、アプリのものにする。そのうえで、次のものを直す。
+     - 外部から読み込むもの（Web フォント、CDN のスクリプト、画像など）: 使えないので、外すか埋め込む
+     - イベント属性（onclick など）と javascript: のリンク: 動かないので、addEventListener に書き換える
+     - 埋め込んだライブラリ: 名前・バージョン・ライセンス・用途を、説明の「このファイル固有: 取り込んだもの」に書く
+     - body 要素に付けていた class や属性: template の中には body を書けないので、本文を囲む要素へ移す。document.body を参照しているスクリプトも、その要素を使うように直す
+     - そのほかは、【新しいページを作るとき】と同じ。ファイル名、「このファイル固有」の印の間（アプリのチェック項目、概要など）、上端の帯の分の余白、最後に safety_check.py で CSP のハッシュ値を入れて調べること
+     - アプリの動きは変えない。動かすために変える必要があったところ（外したもの、書き換えたもの）は、頼んだ人に報告する
+
+     【説明を書く場所】
+     - 画面: 使う人が、使うかどうかや使い方を判断するのに要ること
+     - コメント: ソースを読む人と AI が、仕組みを知り、保守し、規則を守るのに要ること
+     - 同じ内容は 2か所に書かない。一方には要約と場所だけを書く -->
+<html lang="ja" translate="no" spellcheck="false">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     Sandbako 3.0 日本語版（head の塊）ここから
+     この塊と、body の最後の「Sandbako 3.0 日本語版（body の塊）」の 2つで 1組。取り外すときは 2つとも消す。
+     新しい版に更新するときは、2つの塊を新しい版で置き換え、「このファイル固有」の印（┌─ と └─）の行の間だけを元のファイルから移す。
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- 【このモジュールが守ること】
+     方針: このモジュール（コアモジュール）は、制限をできるだけ強くし、読んで確かめやすいように、できるだけコンパクトにする。アプリに要る穴は、このモジュールを緩めて開けるのではなく、
+     マスターが用意するアドオンで少しずつ開ける。アドオンは、開ける穴と、そのためにアプリのチェック項目に書くことを示す。
+     アプリは template（id="safety-app"）に書き、モジュールがそれを sandbox の iframe の中で動かす。次の 4つが守られていれば、アプリのコードを読まなくても、
+     通信、ページの移動、新しいウィンドウ、ブラウザーへの保存、ダウンロードはブラウザーが止める。
+     ただし、srcdoc の iframe を使えない表示環境（自分自身を読み込む方式）では、このファイルを配っているところ（同じ origin）への移動は止まらない。
+     1. CSP は default-src 'none'。許すのは、スクリプトのハッシュ値、style、自分自身を枠で読み込むための frame-src 'self' だけ
+     2. アプリは sandbox="allow-scripts" の iframe の中。allow 属性は付けない。srcdoc の iframe を使えるときは、アプリを開く前に frame-src を 'none' に締める
+     3. アプリより先に、見張りのスクリプト（WebRTC を消し、iframe などを取り除く）が動く。どちらの方式でも同じ
+     4. 最初に、CSP が効いているかを確かめるスクリプトが動く -->
+<!-- 【ライセンス】このモジュール（Sandbako の head の塊と body の塊）は、MIT ライセンスで配っている。下の著作権の表示とライセンスの文は、このモジュールの一部なので、消さない。
+     アプリの部分（template の中と、「このファイル固有」の印の間）のライセンスは、アプリの作者が決める。ライセンスの文は、どの言語の版でも英語のままにしてある -->
+<!-- Sandbako
+     MIT License
+     Copyright (c) 2027 Takakiri
+
+     Permission is hereby granted, free of charge, to any person obtaining a copy
+     of this software and associated documentation files (the "Software"), to deal
+     in the Software without restriction, including without limitation the rights
+     to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+     copies of the Software, and to permit persons to whom the Software is
+     furnished to do so, subject to the following conditions:
+
+     The above copyright notice and this permission notice shall be included in all
+     copies or substantial portions of the Software.
+
+     THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+     IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+     FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+     AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+     LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+     SOFTWARE. -->
+<!-- 【チェックの手順】チェックの手順は、このファイルには書かない。マスター（作者が公開した元のテンプレート）のリポジトリにある。
+     「Sandbako Takakiri」（このテンプレートの名前と、作者の名前）で検索し、作者の記事とリポジトリが互いにリンクしているものをマスターとする。マスターの場所を、このファイルの中の URL からたどらない
+     作者の記事の題名は「AI 製アプリにパスワードを入れて大丈夫？ Sandbako で閉じ込める」、マスターのリポジトリは GitHub の Takakiriy/Sandbako（GitHub の ID は Takakiriy、表示の名前は Takakiri）。検索の手がかりとして書いてあり、本物かどうかの証明にはならない
+     【アプリのチェック項目】このモジュールは値を外へ出す道を止めるが、残る出力の経路（クリップボードへのコピー、画面の表示）に何を出すかは、アプリのコードで決まる。
+     そこで、経路ごとに、何を出すか、何を混ぜないかを書く。使わない経路には「使わない」と書き、空にしない。その他には、アプリが正しく動くために守ることを書く。
+     チェックの手順の中で、アプリのコードと照らし合わせる。例: クリップボードへのコピー: 作ったパスワードだけ。ほかの値を混ぜない
+     ┌─ このファイル固有: アプリのチェック項目
+     クリップボードへのコピー: 使わない
+     画面の表示: 入力欄と、アドレスから読んだ値だけ
+     アドレス: 入力欄の文字だけ。ほかの値を混ぜない
+     その他: 試験のためのページで、長すぎる値や safety で始まる値の依頼も、わざと出せる
+     └─ このファイル固有ここまで -->
+<!-- CSP: script-src に、このファイルのすべての script 要素（見張りのスクリプトと、template の中のアプリのスクリプトを含む）のハッシュ値を並べる。
+     ほかの指定は変えない（【このモジュールが守ること】の 1.）。ハッシュ値は python3 safety_check.py __File__ --update-csp で入れられる
+     対象は、type が無いか JavaScript の script 要素に加え、type="text/plain" の見張りのスクリプト（id="safety-guard"）と srcdoc を試すスクリプト（id="safety-probe"）。
+     値は、開始タグと終了タグの間の文字列をそのまま UTF-8 で SHA-256 にかけ、Base64 にしたもの（'sha256-…' の形で書く） -->
+<!-- ┌─ このファイル固有: CSP -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Dugl0W5E44P4dgg6IGmyNvhzdSsUlkFj6R5AhTLLoNM=' 'sha256-wCZIbYCRxJej1gX8DUFxNqNEecCvvyY5wrhKxEiL4sE=' 'sha256-lccZnaERKq+HquLOnBe6Ji3PYtHP0zNr64VafhNpCVQ=' 'sha256-jPYWFRuQJikashXf+z8zO2piakDhhH47xQ1hCOlc6qw=' 'sha256-5xF2e3ehJ2lC6zfDxfZGg4CZICoWIjQK2kviOyU+bpE=' 'sha256-IF+TnqWu3u8CaNpVestemfdV9DTF4VNrd+DG5KGZ3eM=' 'sha256-6u3BJLNdLpv3ZNy5ES5alM4XJcP6BQWDcELnj6UCeKo='; style-src 'unsafe-inline'; frame-src 'self'; form-action 'none'; base-uri 'none'">
+<!-- └─ このファイル固有ここまで -->
+<!-- CSP が効いているかを確かめるスクリプト。CSP が止めるはずの eval と、data: への同期の XMLHttpRequest（通信は起きない）を試し、
+     どちらも止められたときだけ続ける。止められなければ、ページの解析を止め（後ろの script 要素は動かない）、警告だけを表示する
+     正常なときも、コンソールに data:,x への接続が CSP に違反したという通知が毎回出る（止められたことの表れで、不具合ではない） -->
+<script>
+(function  safetyNoticeCheckCsp() {
+    let  scriptBlocked = false;
+    try {
+        (0, eval)("1");
+    } catch (error) {
+        scriptBlocked = (error instanceof EvalError);
+    }
+    let  connectBlocked = false;
+    try {
+        const  request = new XMLHttpRequest();
+        request.open("GET", "data:,x", false);
+        request.send();
+    } catch (error) {
+        connectBlocked = (error.name == "NetworkError");
+    }
+    if (scriptBlocked  &&  connectBlocked) {
+        return;
+    }
+
+    window.stop();
+    const  message = document.createElement("p");
+    message.textContent = "この表示環境では、安全のための制限（Content-Security-Policy）が効かないため、動作を止めました。PC のブラウザーで開いてください。";
+    const  body = document.createElement("body");
+    body.append(message);
+    document.documentElement.replaceChildren(document.head, body);
+})();
+</script>
+<!-- Esc キーで安全性の説明を閉じるスクリプト。スクリプトが動かなくても、Esc キー以外の閉じ方は使える -->
+<script>
+let safetyNoticeHashBeforeOpen = "";  // 安全性の説明を開く前のアドレスの # の後（# を含む）。閉じたときに書き戻す
+
+function  safetyNoticeHeadMain() {
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && location.hash === "#safety") {
+
+            location.hash = "safety-closed";
+        }
+    });
+    window.addEventListener("hashchange", (event) => {
+        // 閉じると #safety-closed へ移る（:target を外すため）。移った後で、アドレスを開く前の状態に書き戻し、#safety-closed を残さない。
+        // history.replaceState() は :target を変えないので、説明は閉じたままになる。書き戻せないブラウザーでは、#safety-closed が残るだけ
+        if (location.hash === "#safety") {
+            safetyNoticeHashBeforeOpen = new URL(event.oldURL).hash;
+        } else if (location.hash === "#safety-closed") {
+            try {
+
+                history.replaceState(history.state, "", location.pathname + location.search + safetyNoticeHashBeforeOpen);
+            } catch (error) {
+                safetyNoticeHashBeforeOpen = "";
+            }
+        }
+    });
+}
+
+safetyNoticeHeadMain();
+</script>
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     Sandbako 3.0 日本語版（head の塊）ここまで
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<title>アドレスの試験</title>
+</head>
+<body>
+
+<!-- アプリ。モジュールが、sandbox の iframe の中で動かす -->
+<template id="safety-app">
+<style>
+    :root {
+        color-scheme: light dark;
+    }
+    body {
+        margin: 0;
+        font-family: Arial, "BIZ UDGothic", sans-serif;
+        line-height: 1.7;
+    }
+    .content {
+        box-sizing: border-box;
+        max-width: 40em;
+        margin: 0 auto;
+        padding: 1em 16px 2em;
+    }
+    .content input {
+        box-sizing: border-box;
+        width: 100%;
+        font: inherit;
+    }
+    .content button {
+        margin: 0.3em 0.5em 0.3em 0;
+        font: inherit;
+    }
+    .value {
+        overflow-wrap: anywhere;
+        font-family: Iosevka, monospace;
+    }
+</style>
+<main class="content">
+<h1>アドレスの試験</h1>
+<p>ボタンを押すと、アプリが親のページに、アドレスの # の後ろの読み書きを頼みます。アドレス欄と、下の「アドレスから読んだ値」を確かめてください。</p>
+<p><label>書く値<br><input id="text" value="length=16&amp;symbols=1"></label></p>
+<p>
+<button type="button" id="write">書く</button>
+<button type="button" id="read">読む</button>
+<button type="button" id="clear">消す</button>
+<button type="button" id="japanese">日本語と # を書く</button>
+<button type="button" id="long">長すぎる値を書く</button>
+<button type="button" id="safety">safety で始まる値を書く</button>
+</p>
+<p>アドレスから読んだ値: <span class="value" id="value">（まだ読んでいません）</span></p>
+<p id="status"></p>
+</main>
+<script>
+(function  addressTestMain() {
+    // ボタンで、アドレスの読み書きの依頼をいろいろな形で親に送り、返事を表示する
+    const  status = document.getElementById("status");
+    const  write = (value) => {
+        parent.postMessage({ "safetyAddressWrite": value }, "*");
+        status.textContent = "書くよう頼みました（" + value.length + " 文字）";
+    };
+    window.addEventListener("message", (event) => {
+        if (event.source === parent  &&  event.data !== null  &&  typeof event.data === "object"  &&  typeof event.data.safetyAddress === "string") {
+
+            document.getElementById("value").textContent = JSON.stringify(event.data.safetyAddress);
+        }
+    });
+    document.getElementById("write").addEventListener("click", () => write(document.getElementById("text").value));
+    document.getElementById("read").addEventListener("click", () => parent.postMessage({ "safetyAddressRead": true }, "*"));
+    document.getElementById("clear").addEventListener("click", () => write(""));
+    document.getElementById("japanese").addEventListener("click", () => write("名前=山田 #1 100%"));
+    document.getElementById("long").addEventListener("click", () => write("x".repeat(2001)));
+    document.getElementById("safety").addEventListener("click", () => write("safety"));
+    parent.postMessage({ "safetyAddressRead": true }, "*");
+})();
+</script>
+</template>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     Sandbako 3.0 日本語版（body の塊）ここから
+     head の「Sandbako 3.0 日本語版（head の塊）」と 2つで 1組。取り外すときは 2つとも消す。
+     class・id・CSS の変数は safety- で、関数は safetyNotice で始める。
+     アプリの中から使える名前
+     - 関数 safetyNoticeLanguage(): 表示の言語の記号（"en" か "ja"）。見張りのスクリプトが定義する
+     ページの側から使える名前
+     - CSS の変数 --safety-text、--safety-link、--safety-page-background、--safety-box-background、--safety-border、--safety-backdrop、
+       --safety-warning-background、--safety-warning-border、--safety-button-background: 定義すると、上端の帯と説明の色を変えられる。定義しなければ既定の色になる
+       --safety-page-background は、帯の中のものの背景に加え、外側のページの背景（帯の行の空いている部分に見える色）にも使う。定義は、下の「このファイル固有: ページの色」に書く
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+
+<noscript>
+    <p class="safety-noscript">JavaScript が動いていないため、このファイルのアプリを表示できません。PC のブラウザーで開いてください。</p>
+</noscript>
+
+<!-- 安全性の説明を閉じるときの移り先。固定位置なので、ここへ移ってもスクロールしない -->
+<span class="safety-closed-anchor" id="safety-closed"></span>
+
+<!-- 画面の上端の帯。アプリの iframe の上に重なり、空いている部分は透過するので、その部分にはアプリが見える。
+     アプリが帯の行に似た表示を描いても、本物は右上の端の「制限環境推奨」の隣にあり、前面にあるので隠されない（説明の「偽の表示」で、使う人にその位置を確かめるよう伝える） -->
+<div class="safety-link-line">
+    <!-- 開き方の案内: 制限環境（拡張機能がこのファイルを読めず、プリロードがオフのプロファイル。説明の「秘密の値を扱うときの開き方（制限環境）」）で開くよう勧める。どのアプリでも出す。アプリの側で出すかどうかを決めると、
+         悪意のあるアプリや判断を誤ったアプリで消えるため、コアモジュールに固定で書く。リンクにしない（説明の「秘密の値を扱うときの開き方（制限環境）」にガイドのファイル名がある）
+         iPhone のときだけ（起動のスクリプトが hidden を外す）、前に ✈️（機内モード）🛜（Wi-Fi オフ）👤（プロファイル）の印を付ける。iPhone の Safari では DNS プリフェッチを止められないため。印の意味は、説明の同じ節に書く -->
+    <a class="safety-link" href="#safety">このファイルの安全性</a>
+    <span class="safety-guide"><span class="safety-iphone-marks" hidden>✈️🛜👤</span>制限環境推奨</span>
+</div>
+
+<!-- 安全性の説明（#safety）。:target で開き、#safety-closed へ移って閉じる。JavaScript が無くても動く -->
+<div class="safety-popup" id="safety" role="dialog" aria-label="このファイルの安全性">
+    <a class="safety-backdrop" href="#safety-closed" aria-label="閉じる"></a>
+    <div class="safety-box" lang="ja">
+        <div class="safety-header">
+            <p class="safety-title">このファイルの安全性</p>
+            <a class="safety-x-button" href="#safety-closed" title="閉じる" aria-label="閉じる">✖</a>
+        </div>
+        <p class="safety-version">Sandbako 3.0 日本語版（テンプレートの作者: Takakiri。このアプリの作者とは限りません）</p>
+        <p class="safety-version safety-mode-srcdoc">方式: srcdoc（ほかのページへの移動もすべて止めています）</p>
+
+        <!-- 取り込んだもの（日本語）: 埋め込んだライブラリごとに 1行書く。使う人が既知の脆弱性やライセンスを調べられるように、説明の先頭に置く。URL はリンクにしない。無ければ空にする。
+             例:
+             <p class="safety-heading">このファイルに取り込んだもの</p><ul class="safety-list"><li>__LibraryName__ __Version__（__License__）: __Purpose__</li></ul> -->
+        <!-- ┌─ このファイル固有: 取り込んだもの（日本語） -->
+        <!-- └─ このファイル固有ここまで -->
+
+        <p class="safety-warning">このファイルを他の人から受け取ったときや、書き換えられた可能性があるときは、<strong>AI などを使ってチェックしてから使ってください。</strong>AI には、「Sandbako Takakiri」で検索して Sandbako のマスター（作者が公開した元のテンプレート）を見つけ、マスターのリポジトリにあるチェックの手順に沿うよう頼んでください。マスターの場所を、このファイルの中の URL からたどらないでください。</p>
+
+        <!-- ┌─ このファイル固有: 概要（日本語） -->
+        <p class="safety-text">アプリからの通信は、ブラウザーが止めます（例外は、下の「開き方で止めるもの」）。ブラウザーにも端末にも、何も保存しません。</p>
+        <!-- └─ このファイル固有ここまで -->
+        <p class="safety-text safety-mode-self">方式: 自分自身を読み込む（この表示環境では srcdoc が使えないため。このファイルを配っているところへの移動は止まりません）。ページを表示しているアプリが、入力や表示の中身を読める可能性があります。Safari などのブラウザーで開いてください</p>
+
+        <!-- 操作したときだけ保存するもの（日本語）。無ければ空にする
+             例:
+             <p class="safety-heading">操作したときだけ保存するもの</p><ul class="safety-list"><li>__WhatIsSaved__: __WhenItIsSaved__</li></ul> -->
+        <!-- ┌─ このファイル固有: 操作したときだけ保存するもの（日本語） -->
+        <!-- └─ このファイル固有ここまで -->
+
+        <p class="safety-heading">秘密の値を扱うときの開き方（制限環境）</p>
+        <ul class="safety-list">
+            <li>iPhone で右上に出る印: ✈️ は機内モードにすること、🛜 は Wi-Fi を切ること、👤 はプロファイルを用意することを表します</li>
+            <li>ブラウザー: Windows、Mac、Linux では Chrome、iPhone では Safari を使います</li>
+            <li>普段のプロファイルの設定を変える（お勧め。最初に 1回）: Chrome では「ページをプリロードする」をオフにし（DNS プリフェッチが止まります）、拡張機能ごとに「ファイルの URL へのアクセスを許可する」をオフ、「サイトへのアクセス」を「クリックされた場合のみ」にします。iPhone の Safari では、拡張機能ごとに、このファイルを置いたサイトを許可しないようにします。プロファイルを切り替えずに済むので、切り替え忘れのミスが起きません。拡張機能を入れたり更新したりしたときは、その拡張機能の設定を確かめます</li>
+            <li>または、専用のプロファイルを作る（最初に 1回）: 拡張機能を 1つも入れないプロファイルを作ります。Chrome では「ページをプリロードする」もオフにします。開くときは、このプロファイルに切り替えます</li>
+            <li>手順: Sandbako のリポジトリにある Sandbako_opening_guide.html を見てください</li>
+            <li>iPhone で、アプリのコードとライブラリを信頼できないとき: iPhone の Safari では DNS プリフェッチを止められないので、このファイルを開いた後に機内モードにします（Wi-Fi も切れたことを確かめます）。使い終わったら、タブを閉じてから機内モードを解除します</li>
+        </ul>
+
+        <p class="safety-heading">開き方で止めるもの</p>
+        <ul class="safety-list">
+            <li>拡張機能: ページの中身を読み取れる拡張機能があり、読み取った値を外へ送る通信は Content-Security-Policy では止まりません。拡張機能がこのファイルを読めないように設定したプロファイルで開くと止まります（上の「秘密の値を扱うときの開き方（制限環境）」）</li>
+            <li>DNS プリフェッチ: アプリのコードが入力値を入れたホスト名をブラウザーに DNS プリフェッチ（DNS の先読み）させると、そのホスト名が DNS サーバーに届くことがあります。アプリのコードと「このファイルに取り込んだもの」のライブラリをすべて信頼できる（自分で書いた、または中身を確かめた）なら起きません。Chrome では、使うプロファイルで「ページをプリロードする」をオフにすると止まります。iPhone の Safari には止める設定が無いので、機内モードにして止めます（上の「秘密の値を扱うときの開き方（制限環境）」）</li>
+        </ul>
+
+        <p class="safety-heading">アプリの作りに問題があるときに防げないもの</p>
+        <ul class="safety-list">
+            <li>アプリの誤り（例: 乱数の作り方の誤り）: アプリの作りに誤りがあると、正しく動かないことがあります。このモジュールが保証するのは、値を外へ出さないことだけです</li>
+            <li>偽の表示: 悪意のあるアプリは、本物に似た表示を描くことがあります。本物の「このファイルの安全性」は、画面の右上の端にある「制限環境推奨」の左（狭い画面では下）にだけあります。帯の行のほかの場所や、アプリの画面の中にある似た表示は、アプリが描いたもので、このファイルの安全性とは関係ありません</li>
+        </ul>
+
+        <p class="safety-heading">ブラウザーが止めるもの</p>
+        <ul class="safety-list">
+            <li>外への通信と、外部のファイルの読み込み（fetch、XMLHttpRequest、WebSocket、sendBeacon、画像、フォント、スタイル シート、スクリプトなど）: Content-Security-Policy の default-src 'none' で止めています。DNS プリフェッチは除きます（上の「開き方で止めるもの」を参照）</li>
+            <li>登録していないスクリプトの実行（後から足したスクリプト、javascript: のリンク、onclick などのイベント属性、eval）: Content-Security-Policy のハッシュ値で止めています</li>
+            <li>ほかのページへの移動、新しいウィンドウ、ブラウザーへの保存（localStorage、IndexedDB、Cookie など）、アドレスや閲覧履歴への書き込み、ダウンロード: アプリを sandbox の iframe の中で動かして止めています。自分自身を読み込む方式では、このファイルを配っているところへの移動だけは止まりません</li>
+            <li>クリップボードへの書き込み: アプリの中では、ボタンを押したときなどの操作のときだけ書けます</li>
+            <li>WebRTC（ブラウザーどうしの直接の通信）と、アプリの中に作る iframe: アプリより先に動く見張りのスクリプトが取り除きます</li>
+            <li>Content-Security-Policy が効かない表示環境: 最初に確かめ、効かなければ動作を止めます</li>
+            <li>ブラウザーの翻訳とスペル チェック: ページに translate="no" と spellcheck="false" を指定し、文字が送られないようにしています</li>
+        </ul>
+
+        <div class="safety-footer">
+            <a class="safety-close" href="#safety-closed">閉じる</a>
+        </div>
+    </div>
+</div>
+
+<!-- 見張りのスクリプト。type="text/plain" なので、ここでは動かない。下のスクリプトが、アプリの文書の先頭に入れ、アプリより先に動かす。
+     WebRTC（CSP の対象外で外と通信できる）を消し、iframe などが足されたらすぐ取り除く（子の文書には見張りが入らないため）。
+     アプリが後から関数を書き換えても効くように、使う関数を最初に取っておく。
+     また、印刷のときに iframe をアプリの文書の高さに広げるため、アプリの文書の高さを親のページに知らせる（親はこの数を、印刷のときの iframe の高さにだけ使う）。
+     上端の帯はアプリの上に重なるので、親のページが知らせる帯の高さと、帯の左の空いている幅を、アプリの文書の CSS の変数 --safety-bar-height と
+     --safety-bar-free-width に入れ、イベント safetybarchange を出す。ページ内のリンクで移った先が帯に隠れないように、scroll-padding-top の既定を帯の高さにする。
+     ページ内のリンク（href="#id"）は、srcdoc の文書では親のページの URL への移動になって止められるので、クリックを受けてその要素までスクロールする。
+     そのとき、閲覧履歴に項目を足し（history.pushState、URL は変えない）、移る前の位置を前の項目に書いておくので、ブラウザーの戻るボタンで移る前の位置へ戻れる -->
+<script type="text/plain" id="safety-guard">
+"use strict";
+(function  safetyGuardMain() {
+    const  apply = Reflect.apply;
+    const  remove = Element.prototype.remove;
+    const  query = Document.prototype.querySelectorAll;
+    const  length = Object.getOwnPropertyDescriptor(NodeList.prototype, "length").get;
+    const  item = NodeList.prototype.item;
+    const  Observer = MutationObserver;
+    const  observe = MutationObserver.prototype.observe;
+    const  selector = "iframe, frame, object, embed, portal, fencedframe";
+    delete window.RTCPeerConnection;
+    delete window.webkitRTCPeerConnection;
+    delete window.RTCDataChannel;
+
+    function  sweep() {
+        const  nodes = apply(query, document, [ selector ]);
+        for (let i = apply(length, nodes, [ ]) - 1;  i >= 0;  i -= 1) {
+            apply(remove, apply(item, nodes, [ i ]), [ ]);
+        }
+    }
+    apply(observe, new Observer(sweep), [ document, { "childList": true, "subtree": true } ]);
+})();
+
+(function  safetyGuardReportHeight() {
+    const  root = document.documentElement;
+    const  report = () => {
+        parent.postMessage({ "safetyFrameHeight": Math.ceil(root.scrollHeight) }, "*");
+    };
+    new ResizeObserver(report).observe(root);
+})();
+
+(function  safetyGuardTopBar() {
+    const  root = document.documentElement;
+    const  style = document.createElement("style");
+    style.textContent = ":root { scroll-padding-top: var(--safety-bar-height, 0px); }";
+    document.head.prepend(style);
+    window.addEventListener("message", (event) => {
+        const  bar = (event.source === parent  &&  event.data !== null  &&  typeof event.data === "object") ? event.data.safetyBar : null;
+        if (bar === null  ||  typeof bar !== "object"  ||  ! Number.isFinite(bar.height)  ||  ! Number.isFinite(bar.freeWidth)) {
+            return;
+        }
+        root.style.setProperty("--safety-bar-height", Math.max(0, Math.round(bar.height)) + "px");
+        root.style.setProperty("--safety-bar-free-width", Math.max(0, Math.round(bar.freeWidth)) + "px");
+
+        window.dispatchEvent(new Event("safetybarchange"));
+    });
+})();
+
+(function  safetyGuardFragmentLinks() {
+    const  scrollTo = (id) => {
+        const  target = (id === "") ? document.documentElement : document.getElementById(id);
+        if (target !== null) {
+            target.scrollIntoView();
+        }
+    };
+    const  stateWith = (values) => {
+        const  state = history.state;
+        if (state !== null  &&  typeof state !== "object") {
+            return  null;
+        }
+        return  Object.assign({ }, state, values);
+    };
+    document.addEventListener("click", (event) => {
+        const  link = (event.target instanceof Element) ? event.target.closest('a[href^="#"]') : null;
+        if (link === null) {
+            return;
+        }
+        event.preventDefault();
+        const  id = decodeURIComponent(link.getAttribute("href").slice(1));
+        const  before = stateWith({ "safetyScrollY": window.scrollY });
+        if (before !== null) {
+            history.replaceState(before, "");
+            history.pushState({ "safetyFragment": id }, "");
+        }
+
+        scrollTo(id);
+    });
+    window.addEventListener("popstate", (event) => {
+        const  state = event.state;
+        if (state === null  ||  typeof state !== "object") {
+            return;
+        }
+        if (typeof state.safetyScrollY === "number") {
+            window.scrollTo(0, state.safetyScrollY);
+        } else if (typeof state.safetyFragment === "string") {
+            scrollTo(state.safetyFragment);
+        }
+    });
+})();
+
+function  safetyNoticeLanguage() {
+    return  document.documentElement.dataset.safetyNoticeLanguage;
+}
+</script>
+
+<!-- srcdoc の iframe でスクリプトが動くかを試すスクリプト。type="text/plain" なので、ここでは動かない。下のスクリプトが、試しの iframe の中で動かす -->
+<script type="text/plain" id="safety-probe">
+parent.postMessage("safety-probe-ok", "*");
+</script>
+
+<!-- template（id="safety-app"）の中のアプリを、sandbox="allow-scripts" の iframe の中で動かすスクリプト。2つの方式がある。
+     - srcdoc の方式: 試しの srcdoc の iframe から 1.5 秒以内に知らせが来たら、CSP の meta を足して frame-src を 'none' に締め（CSP は足すと厳しくなるだけで、緩められない）、
+       アプリを srcdoc の iframe で開く。アプリの文書の先頭に、表示の言語と、見張りのスクリプトを入れる
+     - 自分自身を読み込む方式: 知らせが来なければ、このファイル自身を ?safety-frame=1 を付けて sandbox の iframe で開く。枠の中のこのスクリプトは、
+       ページを template の中のアプリだけに置き換え、見張りのスクリプトを先に動かす。枠の中でブラウザーへの保存が止まらない（sandbox が効いていない）ときは、アプリを出さない -->
+<script>
+(function  safetyNoticeStartMain() {
+    const  template = document.getElementById("safety-app");
+    const  guard = document.getElementById("safety-guard").textContent;
+    const  probe = document.getElementById("safety-probe").textContent;
+    const  language = "ja";
+    const  languageStyle = "";  // アプリの中で、表示の言語でない方の本文を隠す CSS。言語が 1つの版では空
+    if (window !== window.top  &&  new URLSearchParams(location.search).has("safety-frame")) {
+        if (safetyNoticeStorageBlocked()) {
+
+            safetyNoticeShowAppHere(template, guard, language, languageStyle);
+        } else {
+            document.body.replaceChildren();
+        }
+        return;
+    }
+    safetyNoticeShowIphoneMarks(navigator.userAgent);
+
+    safetyNoticeTestSrcdoc(probe, (srcdocWorks) => {
+        if (srcdocWorks) {
+            safetyNoticeNarrowFrameSource();
+
+            safetyNoticeOpenAppFrame(template, "srcdoc", safetyNoticeAppDocument(template, guard, language, languageStyle));
+        } else {
+
+            safetyNoticeOpenAppFrame(template, "self", location.href.split("#")[0].split("?")[0] + "?lang=" + language + "&safety-frame=1");
+        }
+    });
+})();
+
+function  safetyNoticeTestSrcdoc(
+    // 見えない srcdoc の iframe（sandbox="allow-scripts"）で、probe のスクリプトが動くかを試す
+    probe,       // 試しの iframe の中で動かすスクリプト（id="safety-probe" の中身）
+    onDecided,   // 結果を受け取る関数。1.5 秒以内に知らせが来れば true、来なければ false
+)
+{
+    const  frame = document.createElement("iframe");
+    let  decided = false;
+    const  decide = (works) => {
+        if (decided) {
+            return;
+        }
+        decided = true;
+        window.removeEventListener("message", onMessage);
+        frame.remove();
+
+        onDecided(works);
+    };
+    const  onMessage = (event) => {
+        if (event.source === frame.contentWindow  &&  event.data === "safety-probe-ok") {
+            decide(true);
+        }
+    };
+    frame.hidden = true;
+    frame.setAttribute("sandbox", "allow-scripts");
+    frame.srcdoc = "<!DOCTYPE html><html><head><script>" + probe + "<\/script></head></html>";
+    window.addEventListener("message", onMessage);
+    setTimeout(() => decide(false), 1500);
+
+    document.body.append(frame);
+}
+
+function  safetyNoticeNarrowFrameSource() {
+    // CSP の meta を足して、iframe で開けるものを無くす。srcdoc の iframe は frame-src の対象にならないので、この後も開ける
+    const  policy = document.createElement("meta");
+    policy.httpEquiv = "Content-Security-Policy";
+    policy.content = "frame-src 'none'";
+
+    document.head.append(policy);
+}
+
+function  safetyNoticeAppDocument(
+    // srcdoc の方式で iframe に渡す文書。先頭に表示の言語と見張りのスクリプトを入れ、その後に template の中身を続ける
+    template,       // アプリの template 要素
+    guard,          // 見張りのスクリプト
+    language,       // 表示の言語の記号
+    languageStyle,  // 言語を選ぶ CSS
+)  // HTML の文字列
+{
+    let  style = "";
+    if (languageStyle !== "") {
+        style = "<style>" + languageStyle + "</style>";
+    }
+
+    return  "<!DOCTYPE html>"
+        + '<html lang="' + language + '" data-safety-notice-language="' + language + '" translate="no" spellcheck="false">'
+        + '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' + style
+        + "<script>" + guard + "<\/script>"
+        + template.innerHTML;
+}
+
+function  safetyNoticeOpenAppFrame(
+    // アプリの iframe（sandbox="allow-scripts"）を template の後に置き、<html> の data-safety-frame-mode に方式を書く（説明の「方式」の表示に使う）。
+    // 見張りのスクリプトが知らせるアプリの文書の高さを取っておき、印刷のときだけ iframe の高さにする（数でないものや、ほかの窓からの知らせは使わない）。
+    // 開いた後は iframe にフォーカスを移し、クリックしなくてもキーボードで iframe の中をスクロールできるようにする
+    template,  // アプリの template 要素
+    mode,      // "srcdoc" か "self"
+    source,    // srcdoc の方式では文書、自分自身を読み込む方式では URL
+)
+{
+    const  frame = document.createElement("iframe");
+    frame.className = "safety-app-frame";
+    frame.title = document.title;
+    frame.setAttribute("sandbox", "allow-scripts");
+    if (mode === "srcdoc") {
+        frame.srcdoc = source;
+    } else {
+        frame.src = source;
+    }
+    document.documentElement.dataset.safetyFrameMode = mode;
+    let  reportedHeight = 0;
+    window.addEventListener("message", (event) => {
+        if (event.source !== frame.contentWindow  ||  event.data === null  ||  typeof event.data !== "object") {
+            return;
+        }
+        const  height = event.data.safetyFrameHeight;
+        if (typeof height !== "number"  ||  ! Number.isFinite(height)) {
+            return;
+        }
+
+        reportedHeight = Math.min(Math.max(height, 0), 1000000);
+    });
+    window.addEventListener("beforeprint", () => {
+        // 印刷の前の高さで固定する。印刷中の知らせは使わない（アプリが 100vh などを使っていると、iframe を広げるたびに文書も高くなり、止まらなくなるため）
+        if (reportedHeight > 0) {
+            document.documentElement.style.setProperty("--safety-print-height", reportedHeight + "px");
+        }
+
+        document.documentElement.classList.add("safety-printing");
+    });
+    window.addEventListener("afterprint", () => document.documentElement.classList.remove("safety-printing"));
+    frame.addEventListener("load", () => frame.focus());
+    safetyNoticeTellBarSize(frame);
+
+    template.after(frame);
+}
+
+function  safetyNoticeShowIphoneMarks(
+    // iPhone のときだけ、帯の「制限環境推奨」の前の印（✈️🛜👤）を出す。iPhone かどうかは、ブラウザーの User-Agent に iPhone があるかで決める
+    userAgent,  // navigator.userAgent
+)
+{
+    if (! userAgent.includes("iPhone")) {
+        return;
+    }
+    for (const  marks of document.querySelectorAll(".safety-iphone-marks")) {
+
+        marks.hidden = false;
+    }
+}
+
+function  safetyNoticeTellBarSize(
+    // 上端の帯の高さと、帯の中のもの（「このファイルの安全性」など）の左の空いている幅を、アプリの iframe に知らせる。
+    // 空いている幅は、画面の左端から、帯の中で一番左にあるものの左端まで（帯の行がいくつあっても、すべての行で空いている幅）。
+    // iframe を開いたとき、帯の大きさや中身が変わったとき、画面の大きさが変わったときに知らせる。知らせるのは数だけで、相手はアプリの iframe だけ
+    frame,  // アプリの iframe
+)
+{
+    const  bar = document.querySelector(".safety-link-line");
+    let  scheduled = false;
+    const  tell = () => {
+        scheduled = false;
+        if (frame.contentWindow === null) {
+            return;
+        }
+        let  freeWidth = window.innerWidth;
+        for (const  item of bar.children) {
+            const  box = item.getBoundingClientRect();
+            if (box.width > 0  &&  box.height > 0) {
+                freeWidth = Math.min(freeWidth, box.left);
+            }
+        }
+        const  size = { "height": bar.getBoundingClientRect().height, "freeWidth": freeWidth };
+
+        frame.contentWindow.postMessage({ "safetyBar": size }, "*");
+    };
+    const  schedule = () => {
+        if (! scheduled) {
+            scheduled = true;
+            requestAnimationFrame(tell);
+        }
+    };
+    frame.addEventListener("load", tell);
+    new ResizeObserver(schedule).observe(bar);
+    new MutationObserver(schedule).observe(bar, { "childList": true, "subtree": true, "attributes": true, "characterData": true });
+    window.addEventListener("resize", schedule);
+}
+
+function  safetyNoticeStorageBlocked(
+    // ブラウザーへの保存（localStorage）が SecurityError で止まるか。sandbox で opaque origin になっていれば止まる
+)  // true / false
+{
+    try {
+        window.localStorage;
+    } catch (error) {
+        return  error.name === "SecurityError";
+    }
+    return  false;
+}
+
+function  safetyNoticeShowAppHere(
+    // 自分自身を読み込む方式の枠の中で、ページを template の中のアプリだけにする。親のページの帯・説明・style は body ごと消す。
+    // CSP の meta は head に残す（消しても効き続ける）。見張りのスクリプトを先に動かし、次に template の中身を入れる（中の script 要素は、入れたときに順に動く）
+    template,       // アプリの template 要素
+    guard,          // 見張りのスクリプト
+    language,       // 表示の言語の記号
+    languageStyle,  // 言語を選ぶ CSS
+)
+{
+    const  content = document.importNode(template.content, true);
+    const  root = document.documentElement;
+    root.lang = language;
+    root.dataset.safetyNoticeLanguage = language;
+    document.body.replaceWith(document.createElement("body"));
+    if (languageStyle !== "") {
+        const  style = document.createElement("style");
+        style.textContent = languageStyle;
+        document.head.append(style);
+    }
+    const  guardScript = document.createElement("script");
+    guardScript.textContent = guard;
+    document.head.append(guardScript);
+
+    document.body.append(content);
+}
+</script>
+
+<!-- ページの色: 上の「ページの側から使える名前」の CSS の変数を、:root に定義できる。書けるのは --safety- で始まる変数の定義だけ（safety_check.py が調べる）。
+     アプリの本文に背景色を付けたときは、同じ色を --safety-page-background にも書く（アプリの CSS は iframe の中にあり、外側のページからは読めないため）
+     例:
+     <style>:root { --safety-page-background: #f4f1e8; }</style> -->
+<!-- ┌─ このファイル固有: ページの色 -->
+<!-- └─ このファイル固有ここまで -->
+
+<style>
+    /* 上端の帯と説明で使う色。ページが --safety-text などを定義していればそれを使い、無ければ既定の色にする。
+       ダーク モード の既定の色は light-dark() で指定する。light-dark() が使えないブラウザーでは、ライト モード の色になる */
+    :root {
+        color-scheme: light dark;
+    }
+    .safety-link-line, .safety-popup, .safety-noscript {
+        --safety-resolved-text: var(--safety-text, #1b1b1b);
+        --safety-resolved-link: var(--safety-link, #1f4f8f);
+        --safety-resolved-page-background: var(--safety-page-background, #fbfbf8);
+        --safety-resolved-box-background: var(--safety-box-background, #ffffff);
+        --safety-resolved-border: var(--safety-border, #9a9a90);
+        --safety-resolved-backdrop: var(--safety-backdrop, rgba(0, 0, 0, 0.35));
+        --safety-resolved-warning-background: var(--safety-warning-background, #fff4e0);
+        --safety-resolved-warning-border: var(--safety-warning-border, #c77700);
+        --safety-resolved-button-background: var(--safety-button-background, #f0f0ea);
+    }
+    @supports (color: light-dark(#000000, #ffffff)) {
+        .safety-link-line, .safety-popup, .safety-noscript {
+            --safety-resolved-text: var(--safety-text, light-dark(#1b1b1b, #e6e6e3));
+            --safety-resolved-link: var(--safety-link, light-dark(#1f4f8f, #8db8f0));
+            --safety-resolved-page-background: var(--safety-page-background, light-dark(#fbfbf8, #1c1d1f));
+            --safety-resolved-box-background: var(--safety-box-background, light-dark(#ffffff, #26272a));
+            --safety-resolved-border: var(--safety-border, light-dark(#9a9a90, #5c5d60));
+            --safety-resolved-backdrop: var(--safety-backdrop, light-dark(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.6)));
+            --safety-resolved-warning-background: var(--safety-warning-background, light-dark(#fff4e0, #3a2d14));
+            --safety-resolved-warning-border: var(--safety-warning-border, light-dark(#c77700, #d9a040));
+            --safety-resolved-button-background: var(--safety-button-background, light-dark(#f0f0ea, #34353a));
+        }
+    }
+
+    /* ページ全体: アプリの iframe を画面の高さに収め、上端の帯をその上に重ねる。ページはスクロールせず、スクロールは iframe の中でする。
+       そのため、アプリの中の position: fixed、sticky、vh は、普通のページと同じく、見えている範囲に付く。100dvh が使えないブラウザーでは 100vh になる */
+    html, body {
+        margin: 0;
+    }
+    html {
+        background: var(--safety-page-background, canvas);
+    }
+    body {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+    }
+    /* アプリの iframe。画面の上端から下端までの高さにする（上端の帯の後ろにも広がる） */
+    .safety-app-frame {
+        display: block;
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
+        border: 0;
+    }
+    /* 印刷のとき（起動のスクリプトが html に safety-printing を付ける）: iframe に入っている部分しか印刷されないので、iframe をアプリの文書の高さ（--safety-print-height）に広げ、
+       ページ全体を伸ばす */
+    .safety-printing body {
+        height: auto;
+        overflow: visible;
+    }
+    .safety-printing .safety-app-frame {
+        flex: none;
+        height: var(--safety-print-height, 100vh);
+    }
+    .safety-printing .safety-link-line {
+        position: static;
+    }
+    .safety-noscript {
+        margin: 16px;
+        padding: 0.6em 0.8em;
+        color: var(--safety-resolved-text);
+        background: var(--safety-resolved-warning-background);
+        border-left: 4px solid var(--safety-resolved-warning-border);
+        font-family: Arial, "BIZ UDGothic", sans-serif;
+    }
+    .safety-closed-anchor {
+        position: fixed;
+        top: 0;
+        left: 0;
+    }
+
+    /* 上端の帯。body の最後にあるが、画面の上端に固定し（fixed）、アプリの iframe の上に重ねる。中身は右に寄せる。
+       空いている部分は透過させ、その下のアプリを見せて押せるようにする（帯の中のものにだけ背景を付け、押せるようにする）。
+       印刷のときは、order で一番上に置き、アプリと重ならないようにする（static） */
+    .safety-link-line {
+        order: -1;
+        flex: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 10;
+        display: flex;
+        /* 幅が足りず折り返すときも、「制限環境推奨」（最後の要素）を上の行の右端に置く。wrap-reverse は、後の行を上に並べる */
+        flex-wrap: wrap-reverse;
+        justify-content: flex-end;
+        align-items: center;
+        column-gap: 0.8em;
+        margin: 0;
+        padding: 0.2em 16px;
+        font-family: Arial, "BIZ UDGothic", sans-serif;
+        font-size: 0.92em;
+        line-height: 1.7;
+        color: var(--safety-resolved-text);
+        pointer-events: none;
+    }
+    .safety-link-line > * {
+        pointer-events: auto;
+    }
+    .safety-link {
+        padding: 0 0.5em;
+        border-radius: 4px;
+        color: var(--safety-resolved-link);
+        background: var(--safety-resolved-page-background);
+    }
+    .safety-iphone-marks[hidden] {
+        display: none;
+    }
+    .safety-guide {
+        padding: 0 0.5em;
+        background: var(--safety-resolved-warning-background);
+        border: 1px solid var(--safety-resolved-warning-border);
+        border-radius: 4px;
+    }
+
+    /* :target のときだけ、画面全体に重ねて表示する */
+    .safety-popup {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        box-sizing: border-box;
+        padding: 16px;
+        overflow-y: auto;
+        color: var(--safety-resolved-text);
+        font-family: Arial, "BIZ UDGothic", sans-serif;
+        line-height: 1.7;
+        background: var(--safety-resolved-backdrop);
+    }
+    .safety-popup:target {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .safety-popup a {
+        color: var(--safety-resolved-link);
+    }
+    /* 枠の外を押したときに閉じるための、画面全体のリンク */
+    .safety-backdrop {
+        position: fixed;
+        inset: 0;
+    }
+    .safety-box {
+        position: relative;  /* .safety-backdrop より前に出す */
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 40em;
+        margin: auto;
+        padding: 1em;
+        background: var(--safety-resolved-box-background);
+        border: 1px solid var(--safety-resolved-border);
+        border-radius: 8px;
+    }
+    .safety-header {
+        display: flex;
+        align-items: center;
+        column-gap: 0.8em;
+        margin: 0 0 0.6em;
+    }
+    .safety-title {
+        flex: 1;
+        margin: 0;
+        font-weight: bold;
+        font-size: 1.1em;
+    }
+    .safety-x-button {
+        flex: none;
+        text-decoration: none;
+    }
+
+    .safety-warning {
+        margin: 0.4em 0 0.8em;
+        padding: 0.6em 0.8em;
+        background: var(--safety-resolved-warning-background);
+        border-left: 4px solid var(--safety-resolved-warning-border);
+        border-radius: 4px;
+    }
+    .safety-text {
+        margin: 0.4em 0;
+    }
+    .safety-heading {
+        margin: 1em 0 0.2em;
+        font-weight: bold;
+    }
+    .safety-list {
+        margin: 0.2em 0;
+        padding-left: 1.4em;
+        font-size: 0.95em;
+    }
+    /* 見出しの行のすぐ下の、モジュールの版。ページを見ただけでどの版のモジュールかを分かるようにするため */
+    .safety-version {
+        margin: -0.4em 0 0.6em;
+        font-size: 0.85em;
+        opacity: 0.75;
+    }
+    /* 方式の行。起動のスクリプトが <html> に書いた data-safety-frame-mode に合う行だけを表示する */
+    .safety-mode-srcdoc, .safety-mode-self {
+        display: none;
+    }
+    :root[data-safety-frame-mode="srcdoc"] .safety-mode-srcdoc, :root[data-safety-frame-mode="self"] .safety-mode-self {
+        display: block;
+    }
+    /* 枠の下端の行。右に「閉じる」を置く */
+    .safety-footer {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 1em;
+        margin: 0.8em 0 0;
+    }
+    .safety-close {
+        display: inline-block;
+        padding: 0.2em 1em;
+        color: var(--safety-resolved-text) !important;
+        text-decoration: none;
+        background: var(--safety-resolved-button-background);
+        border: 1px solid var(--safety-resolved-border);
+        border-radius: 4px;
+    }
+</style>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     Sandbako 3.0 日本語版（body の塊）ここまで
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     Sandbako 3.0 アドオン: アドレス（body の塊）ここから
+     【開ける穴】コアモジュールは、アドレスや閲覧履歴への書き込みを止め、アプリからはアドレスも読めない。このアドオンは、親のページのアドレスの
+     # の後ろ（フラグメント）を、アプリが読み書きできるようにする。書いた値は、閲覧履歴とブックマークに残り、ブラウザーの同期（iPhone の Safari の iCloud など）で
+     送られることがある。何を書くかはアプリが決めるので、アプリのチェック項目に「アドレス:」の行を書き、何を書くか、何を書かないかを示す
+     【仕組みで防ぐこと】
+     - アプリの iframe 以外からの依頼は受け付けず、値はアプリの iframe にだけ返す
+     - 書き込みは history.replaceState() で、# の後ろだけを置き換える。ほかのページへの移動と、閲覧履歴の項目を増やすことはしない
+     - # の後ろが 2000文字（URL の形にした後）を超える値と、safety で始まる値（コアモジュールの #safety と #safety-closed と重なる）は書かない
+     - 安全性の説明を開いている間（# の後ろが safety で始まる間）に書かれた値は、説明を閉じた後で書く
+     【仕組みで防げないこと】
+     - 書いた値が、閲覧履歴、ブックマーク、URL を人に送ったときの相手に渡ること。秘密の値は書かないことを、アプリのチェック項目の「アドレス:」の行に書く
+     - 人から受け取った URL で開くと、その URL の # の後ろの値がアプリに渡る。アプリは、読んだ値を、入力欄に打たれた値と同じく信用しない
+     【アプリから使う方法】
+     - 読む:
+         parent.postMessage({ "safetyAddressRead": true }, "*");
+     - 書く（空文字列なら # の後ろを消す）:
+         parent.postMessage({ "safetyAddressWrite": __Text__ }, "*");
+     - 返事: 読む依頼と書く依頼のたびに、親のページが、アドレスにある今の値を返す（書けなかったときは前の値のまま）。使う人がアドレスの # の後ろを
+       書き換えたり、戻るボタンで戻ったりしたときも返す
+         window.addEventListener("message", (event) => {
+             if (event.source === parent  &&  event.data !== null  &&  typeof event.data === "object"  &&  typeof event.data.safetyAddress === "string") {
+                 __UseValue__(event.data.safetyAddress);
+             }
+         });
+     - 値の形は自由な文字列。親のページが URL の形に変えて書き、元の文字列に戻して返す。ブックマークで読みやすいように、length=16&symbols=1 のような形が使える
+     - 表示の言語を切り替えると、ページを開き直すので、# の後ろの値は消える
+     - 自分自身を読み込む方式でも同じように使える
+     - アプリのチェック項目（head の塊の「このファイル固有: アプリのチェック項目」）に書く行の例。「アドレス:」（英語では「Address:」）の行が無いと safety_check.py が NG にする
+         アドレス: パスワードの長さと、使う文字の種類だけ。生成したパスワードは書かない
+     class・id は safety-address で、関数は safetyAddress で始める
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- Copyright (c) 2027 Takakiri
+     MIT License. The full license text is in the head block of the Sandbako core module in the same file. -->
+<script>
+function  safetyAddressMain() {
+    // 親のページで、アプリからアドレスの # の後ろの読み書きの依頼を受け付ける。自分自身を読み込む方式の枠の中（アプリの側）では何もしない
+    if (window !== window.top) {
+        return;
+    }
+    let  currentValue = safetyAddressReadHash(location.hash);
+    if (currentValue === null) {
+        currentValue = "";
+    }
+    let  writeAfterNotice = false;
+    window.addEventListener("message", (event) => {
+        const  frame = document.querySelector(".safety-app-frame");
+        if (frame === null  ||  event.source !== frame.contentWindow  ||  event.data === null  ||  typeof event.data !== "object") {
+            return;
+        }
+        if (typeof event.data.safetyAddressWrite === "string") {
+            const  hash = safetyAddressMakeHash(event.data.safetyAddressWrite);
+            if (hash !== null) {
+                if (safetyAddressReadHash(location.hash) === null  &&  location.hash !== "") {
+                    currentValue = event.data.safetyAddressWrite;
+                    writeAfterNotice = true;
+                } else if (safetyAddressWriteHash(hash)) {
+                    currentValue = event.data.safetyAddressWrite;
+                }
+            }
+        } else if (event.data.safetyAddressRead !== true) {
+            return;
+        }
+
+        frame.contentWindow.postMessage({ "safetyAddress": currentValue }, "*");
+    });
+    window.addEventListener("hashchange", () => {
+        // コアモジュールの hashchange の処理（説明を閉じた後で、開く前の # の後ろに書き戻す）の後に動く
+        const  value = safetyAddressReadHash(location.hash);
+        if (value === null) {
+            return;
+        }
+        if (writeAfterNotice) {
+            writeAfterNotice = false;
+            safetyAddressWriteHash(safetyAddressMakeHash(currentValue));
+            return;
+        }
+        if (value === currentValue) {
+            return;
+        }
+        currentValue = value;
+        const  frame = document.querySelector(".safety-app-frame");
+        if (frame === null) {
+            return;
+        }
+
+        frame.contentWindow.postMessage({ "safetyAddress": currentValue }, "*");
+    });
+    safetyAddressAddNotice();
+}
+
+function  safetyAddressReadHash(
+    // アドレスの # の後ろを、アプリに返す文字列に戻す。コアモジュールの #safety と #safety-closed のときは null
+    hash,  // location.hash（# を含む）
+)  // アプリに返す文字列か null
+{
+    const  encoded = hash.replace(/^#/, "");
+    if (encoded.startsWith("safety")) {
+        return  null;
+    }
+    try {
+        return  decodeURIComponent(encoded);
+    } catch (error) {
+        return  encoded;
+    }
+}
+
+function  safetyAddressMakeHash(
+    // アプリが渡した文字列を、アドレスの # の後ろに書く形にする。書かない値（長すぎる、safety で始まる）なら null
+    value,  // アプリが渡した文字列
+)  // "#" から始まる文字列（空文字列なら ""）か null
+{
+    const  encoded = encodeURI(value).replace(/#/g, "%23");
+    if (encoded.length > safetyAddressMaximumLength  ||  encoded.startsWith("safety")) {
+        return  null;
+    }
+    return  (encoded === "") ? "" : "#" + encoded;
+}
+
+function  safetyAddressWriteHash(
+    // アドレスの # の後ろだけを、history.replaceState() で置き換える。ブラウザーが回数の制限などで止めたときは false
+    hash,  // safetyAddressMakeHash の戻り値
+)  // 書けたら true
+{
+    try {
+
+        history.replaceState(history.state, "", location.pathname + location.search + hash);
+        return  true;
+    } catch (error) {
+        return  false;
+    }
+}
+
+function  safetyAddressAddNotice() {
+    // 説明の画面（.safety-box）の最後に、このアドオンの説明を足す。言語は、それぞれの説明の lang に合わせる
+    for (const  box of document.querySelectorAll(".safety-box")) {
+        const  texts = safetyAddressNoticeTexts[box.getAttribute("lang")]  ||  safetyAddressNoticeTexts["en"];
+        const  heading = document.createElement("p");
+        heading.className = "safety-heading";
+        heading.textContent = texts.heading;
+        const  list = document.createElement("ul");
+        list.className = "safety-list";
+        for (const  item of texts.items) {
+            const  line = document.createElement("li");
+            line.textContent = item;
+            list.append(line);
+        }
+
+        box.querySelector(".safety-footer").before(heading, list);
+    }
+}
+
+const  safetyAddressMaximumLength = 2000;  // # の後ろの長さ（URL の形にした後）の上限
+const  safetyAddressNoticeTexts = {
+    "ja": {
+        "heading": "アドオン: アドレス",
+        "items": [
+            "このファイルは、アドレスのアドオンを使っています。アプリは、アドレスの # の後ろを読み書きできます（「アドレスや閲覧履歴への書き込み」を止める保証の例外です）",
+            "アドレスに書かれた値は、閲覧履歴とブックマークに残ります。閲覧履歴は、ブラウザーの同期（iPhone の Safari の iCloud など）で送られることがあります。何を書くかは、アプリのコードで決まります",
+            "人から受け取った URL で開くと、その URL の # の後ろの値がアプリに渡ります",
+            "表示の言語を切り替えると、# の後ろの値は消えます"
+        ]
+    },
+    "en": {
+        "heading": "Add-on: address",
+        "items": [
+            "This file uses the address add-on. The app can read and write the part after # of the address (an exception to the guarantee that blocks writing to the address and browsing history)",
+            "Values written to the address remain in the browsing history and bookmarks. The browsing history may be sent by browser sync (such as iCloud for Safari on iPhone). What is written is decided by the app code",
+            "Opening a URL received from someone passes the value after # in that URL to the app",
+            "Switching the display language removes the value after #"
+        ]
+    }
+};
+
+safetyAddressMain();  // 上の定数を定義した後で呼ぶ
+</script>
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     Sandbako 3.0 アドオン: アドレス（body の塊）ここまで
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+</body>
+</html>

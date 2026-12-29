@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!-- AI-generated code -->
+<!-- DNS の先読みの試験のページ。Sandbako と同じ CSP（default-src 'none'）の下で、2つの名前の DNS の先読みを求める。
+     static-link.dnstest.example.com は HTML から、script-link.dnstest.example.com はスクリプトから求める。どちらも存在しない名前なので、つながる先は無い。
+     使い方は、Sandbako のリポジトリの Sandbako_opening_guide.html を見る
+     DNS prefetching test page. Under the same CSP as Sandbako (default-src 'none'), it asks for DNS prefetching of two names.
+     static-link.dnstest.example.com from HTML, and script-link.dnstest.example.com from a script. Both names do not exist, so there is nothing to connect to.
+     See Sandbako_opening_guide.html in the Sandbako repository for how to use it -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2WFR/dpDV2MNyQXbPPAn8K9Nrpus0W8O1Y029GXzFGo='; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>DNS_prefetch_test</title>
+<link rel="dns-prefetch" href="https://static-link.dnstest.example.com">
+</head>
+<body>
+<p>DNS の先読みの試験のページです。tcpdump や net-export で、dnstest.example.com で終わる名前の問い合わせが出るかを見てください。</p>
+<p>DNS prefetching test page. Use tcpdump or net-export to see whether queries for names ending in dnstest.example.com appear.</p>
+<script>const link = document.createElement('link'); link.rel = 'dns-prefetch'; link.href = 'https://script-link.dnstest.example.com'; document.head.append(link);</script>
+</body>
+</html>

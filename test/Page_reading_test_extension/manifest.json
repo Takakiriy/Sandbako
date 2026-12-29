@@ -1,0 +1,16 @@
+{
+    "manifest_version": 3,
+    "name": "Sandbako page reading test",
+    "version": "1.0",
+    "description": "Sandbako の試験用。開いたページを読めたときに、ページの上に赤い札を出す。通信はしない / For testing Sandbako. Shows a red label on a page when it could read the page. It does not communicate",
+    "content_scripts": [
+        {
+            "matches": ["<all_urls>"],
+            "js": ["./read_page.js"],
+            "all_frames": true,
+            "match_about_blank": true,
+            "match_origin_as_fallback": true,
+            "run_at": "document_idle"
+        }
+    ]
+}

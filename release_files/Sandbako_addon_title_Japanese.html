@@ -1,0 +1,101 @@
+<!-- AI-generated code -->
+<!-- Sandbako 3.0 のアドオン「タブの題名」のマスター。この下の塊（「ここから」から「ここまで」まで）を、使うページの body の最後、
+     安全性モジュール（コアモジュール）の body の塊の後にそのまま貼る。ほかのアドオンも使うときは、その塊と並べる（順は問わない）。
+     塊の中には「このファイル固有」の部分は無いので、書き換えない。
+     アドオンには、I18N 版、英語版（_English）、日本語版（_Japanese）がある。違いはコメントの言語だけ。テンプレートと同じ言語の版を使う。
+     貼った後は、python3 safety_check.py __File__ --update-csp で CSP のハッシュ値を入れ、
+     python3 safety_check.py __File__ --master __CoreMaster__ --addon-master Sandbako_addon_title_Japanese.html で確かめる。 -->
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     Sandbako 3.0 アドオン: タブの題名（body の塊）ここから
+     【要る理由】ブラウザーのタブに出るのは、いちばん外側の文書（親のページ）の題名なので、アプリが iframe の中で document.title を変えても、タブの題名は変わらない。
+     このアドオンは、アプリが渡した文字列を、親のページの題名にする
+     【開ける穴】アプリが決めた文字列が、iframe の外（タブの題名）に出る。題名は、閲覧履歴とブックマークに残り、ブラウザーの同期で送られることがある。
+     そのため、アプリのチェック項目に「タブの題名:」の行を書き、何を題名にするか、何を入れないかを示す
+     【仕組みで防ぐこと】
+     - アプリの iframe 以外からの依頼は受け付けない
+     - 目に見えない制御文字・書式文字（表示の向きを変える U+202E など）を取り除き、改行と続いた空白は空白 1つにし、100文字までにする
+     【仕組みで防げないこと】
+     - 題名が、閲覧履歴、ブックマーク、それらの同期先に残ること。また、"tabs" 権限を持つ拡張機能は、ページの中身を読む許可が無くても題名を読める。
+       秘密の値は題名に入れないことを、アプリのチェック項目の「タブの題名:」の行に書く
+     - 悪いアプリは、ほかのサイトに見せかけた題名を出せる。タブを開けば、上端の帯の「このファイルの安全性」が見える
+     【アプリから使う方法】
+     - 変える:
+         parent.postMessage({ "safetyTitle": __Title__ }, "*");
+     - 元に戻す: __Title__ を空文字列にすると、ファイルを開いたときの題名（head の title 要素）に戻る
+     - 題名は、印刷のヘッダーと、PDF に保存するときのファイル名にも使われる
+     - 自分自身を読み込む方式でも同じように使える
+     - アプリのチェック項目（head の塊の「このファイル固有: アプリのチェック項目」）に書く行の例。「タブの題名:」（英語では「Tab title:」）の行が無いと safety_check.py が NG にする
+         タブの題名: 本文の Markdown の最初の # の見出しだけ。変数の値は入れない
+     関数は safetyTitle で始める
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- Copyright (c) 2027 Takakiri
+     MIT License. The full license text is in the head block of the Sandbako core module in the same file. -->
+<script>
+function  safetyTitleMain() {
+    // 親のページで、アプリから届いた文字列をタブの題名にする。自分自身を読み込む方式の枠の中（アプリの側）では何もしない
+    if (window !== window.top) {
+        return;
+    }
+    const  originalTitle = document.title;
+    window.addEventListener("message", (event) => {
+        const  frame = document.querySelector(".safety-app-frame");
+        if (frame === null  ||  event.source !== frame.contentWindow  ||  event.data === null  ||  typeof event.data !== "object"  ||  typeof event.data.safetyTitle !== "string") {
+            return;
+        }
+
+        document.title = safetyTitleSanitize(event.data.safetyTitle)  ||  originalTitle;
+    });
+    safetyTitleAddNotice();
+}
+
+function  safetyTitleSanitize(
+    // 題名から、目に見えない文字を取り除き、改行と続いた空白を空白 1つにし、100文字までにする
+    rawTitle,  // アプリが渡した文字列
+)  // 題名に使う文字列。残る文字が無ければ ""
+{
+    let  title = rawTitle.slice(0, 10000).replace(/\s+/g, " ");
+    title = title.replace(/[\u0000-\u001F\u007F-\u009F\u00AD\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, "");
+    return  Array.from(title.trim()).slice(0, 100).join("");
+}
+
+function  safetyTitleAddNotice() {
+    // 説明の画面（.safety-box）の最後に、このアドオンの説明を足す。言語は、それぞれの説明の lang に合わせる
+    for (const  box of document.querySelectorAll(".safety-box")) {
+        const  texts = safetyTitleNoticeTexts[box.getAttribute("lang")]  ||  safetyTitleNoticeTexts["en"];
+        const  heading = document.createElement("p");
+        heading.className = "safety-heading";
+        heading.textContent = texts.heading;
+        const  list = document.createElement("ul");
+        list.className = "safety-list";
+        for (const  item of texts.items) {
+            const  line = document.createElement("li");
+            line.textContent = item;
+            list.append(line);
+        }
+
+        box.querySelector(".safety-footer").before(heading, list);
+    }
+}
+
+const  safetyTitleNoticeTexts = {
+    "ja": {
+        "heading": "アドオン: タブの題名",
+        "items": [
+            "このファイルは、タブの題名のアドオンを使っています。アプリは、ブラウザーのタブの題名を変えられます。何を題名にするかは、アプリのコードで決まります",
+            "題名は、閲覧履歴とブックマークに残ります。これらは、ブラウザーの同期（iPhone の Safari の iCloud など）で送られることがあります。また、拡張機能の中には、ページの中身を読む許可が無くても題名を読めるものがあります"
+        ]
+    },
+    "en": {
+        "heading": "Add-on: tab title",
+        "items": [
+            "This file uses the tab title add-on. The app can change the title of the browser tab. What is used as the title is decided by the app code",
+            "The title remains in the browsing history and bookmarks, which may be sent by browser sync (such as iCloud for Safari on iPhone). Some extensions can also read the title even without permission to read the page content"
+        ]
+    }
+};
+
+safetyTitleMain();  // 上の定数を定義した後で呼ぶ
+</script>
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     Sandbako 3.0 アドオン: タブの題名（body の塊）ここまで
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->

@@ -1,0 +1,48 @@
+# AI-generated code
+# プルリクのたびに、Sandbako の自動テストを GitHub Actions で実行する。
+# build: 作るスクリプトを実行し、リポジトリに入っている作られたファイルが、作り直したものと同じかを見る。
+# test: test/test_scripts/test_checks.py を、Chromium、Firefox、WebKit（Safari の中身）で実行する。
+# 実行する場所は、GitHub が用意する Ubuntu のコンピューター。実物の Edge、実物の Safari、iPhone は試せない（test/Sandbako_manual_test.md の手順で、人が確かめる）
+# Runs the automated tests of Sandbako with GitHub Actions on every pull request.
+# build: runs the build scripts and checks that the generated files in the repository are the same as the rebuilt ones.
+# test: runs test/test_scripts/test_checks.py in Chromium, Firefox, and WebKit (the engine of Safari).
+# It runs on an Ubuntu computer provided by GitHub. Real Edge, real Safari, and iPhone cannot be tested (a person checks them with test/Sandbako_manual_test.md)
+name: Automated tests
+
+on:
+    pull_request:
+    workflow_dispatch:  # Actions の画面から、手で実行できるようにする / Allows running by hand from the Actions screen
+
+permissions:
+    contents: read  # リポジトリを読むだけにする。書き込みは許さない / Read the repository only. No writing
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-python@v5
+              with:
+                  python-version: "3.13"
+            - name: Build and check
+              run: bash build_scripts/build_all.sh
+            - name: Generated files in the repository are up to date
+              run: git diff --exit-code
+
+    test:
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false  # 1つのブラウザーで失敗しても、ほかのブラウザーの結果を見るために続ける / Continue to see the results of the other browsers even if one fails
+            matrix:
+                browser: [chromium, firefox, webkit]
+        steps:
+            - uses: actions/checkout@v4
+            - uses: actions/setup-python@v5
+              with:
+                  python-version: "3.13"
+            - name: Install Playwright and the browser
+              run: |
+                  pip install playwright
+                  playwright install --with-deps "${{ matrix.browser }}"
+            - name: Run the automated tests
+              run: python3 test/test_scripts/test_checks.py  "$(pwd)"  "${{ matrix.browser }}"

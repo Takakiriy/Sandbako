@@ -1,0 +1,187 @@
+<!-- AI-generated code -->
+<!-- The master of the Sandbako 3.0 add-on "address". Paste the block below (from "begins" to "ends") as is at the end of body of the page that uses it,
+     after the body block of the safety module (the core module). When also using other add-ons, place it next to their blocks (in any order).
+     The block has no file-specific parts, so do not rewrite it.
+     The add-on has an I18N edition, an English edition (_English), and a Japanese edition (_Japanese). Only the comment language differs. Use the edition of the same language as the template.
+     After pasting, fill in the CSP hashes with python3 safety_check.py __File__ --update-csp,
+     and check with python3 safety_check.py __File__ --master __CoreMaster__ --addon-master Sandbako_addon_address_English.html -->
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     Sandbako 3.0 add-on: address (body block) begins
+     [Hole opened] The core module blocks writing to the address and browsing history, and the app cannot read the address either. With this add-on,
+     the app can read and write the part after # (the fragment) of the parent page's address. Written values remain in the browsing history and bookmarks,
+     and may be sent by browser sync (such as iCloud for Safari on iPhone). The app decides what is written, so write an "Address:" line in the app check items,
+     stating what is written and what is not
+     [What the mechanism prevents]
+     - Requests from anything other than the app iframe are not accepted, and values are returned only to the app iframe
+     - Writing replaces only the part after # with history.replaceState(). It does not move to other pages or add browsing history entries
+     - Values over 2000 characters after # (in URL form) and values starting with "safety" (overlapping the core module's #safety and #safety-closed) are not written
+     - Values written while the safety notice is open (while the part after # starts with "safety") are written after the notice closes
+     [What the mechanism cannot prevent]
+     - Written values reach the browsing history, bookmarks, and whoever the URL is sent to. State in the "Address:" line of the app check items that secret values are not written
+     - Opening a URL received from someone passes the value after # in that URL to the app. The app should not trust the read value, just like a value typed into an input field
+     [How the app uses it]
+     - Read:
+         parent.postMessage({ "safetyAddressRead": true }, "*");
+     - Write (an empty string removes the part after #):
+         parent.postMessage({ "safetyAddressWrite": __Text__ }, "*");
+     - Reply: after each read and write request, the parent page returns the current value in the address (the previous value if it could not be written).
+       It also returns it when the user edits the part after # in the address or goes back with the back button
+         window.addEventListener("message", (event) => {
+             if (event.source === parent  &&  event.data !== null  &&  typeof event.data === "object"  &&  typeof event.data.safetyAddress === "string") {
+                 __UseValue__(event.data.safetyAddress);
+             }
+         });
+     - The value is any string. The parent page converts it to URL form when writing and returns it as the original string. A form such as length=16&symbols=1 is readable in bookmarks
+     - Switching the display language reopens the page, so the value after # is lost
+     - Works the same in the self-loading method
+     - Example lines for the app check items ("File-specific: app check items" in the head block). safety_check.py reports NG if the "Address:" line is missing
+           Address: Only the password length and the kinds of characters used. The generated password is not written
+     Classes and ids start with safety-address, and functions start with safetyAddress
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- Copyright (c) 2027 Takakiri
+     MIT License. The full license text is in the head block of the Sandbako core module in the same file. -->
+<script>
+function  safetyAddressMain() {
+    // In the parent page, accepts requests from the app to read and write the part after # of the address. Does nothing inside the frame of the self-loading method (the app side)
+    if (window !== window.top) {
+        return;
+    }
+    let  currentValue = safetyAddressReadHash(location.hash);
+    if (currentValue === null) {
+        currentValue = "";
+    }
+    let  writeAfterNotice = false;
+    window.addEventListener("message", (event) => {
+        const  frame = document.querySelector(".safety-app-frame");
+        if (frame === null  ||  event.source !== frame.contentWindow  ||  event.data === null  ||  typeof event.data !== "object") {
+            return;
+        }
+        if (typeof event.data.safetyAddressWrite === "string") {
+            const  hash = safetyAddressMakeHash(event.data.safetyAddressWrite);
+            if (hash !== null) {
+                if (safetyAddressReadHash(location.hash) === null  &&  location.hash !== "") {
+                    currentValue = event.data.safetyAddressWrite;
+                    writeAfterNotice = true;
+                } else if (safetyAddressWriteHash(hash)) {
+                    currentValue = event.data.safetyAddressWrite;
+                }
+            }
+        } else if (event.data.safetyAddressRead !== true) {
+            return;
+        }
+
+        frame.contentWindow.postMessage({ "safetyAddress": currentValue }, "*");
+    });
+    window.addEventListener("hashchange", () => {
+        // Runs after the core module's hashchange handling (which writes back the part after # from before opening, after the notice closes)
+        const  value = safetyAddressReadHash(location.hash);
+        if (value === null) {
+            return;
+        }
+        if (writeAfterNotice) {
+            writeAfterNotice = false;
+            safetyAddressWriteHash(safetyAddressMakeHash(currentValue));
+            return;
+        }
+        if (value === currentValue) {
+            return;
+        }
+        currentValue = value;
+        const  frame = document.querySelector(".safety-app-frame");
+        if (frame === null) {
+            return;
+        }
+
+        frame.contentWindow.postMessage({ "safetyAddress": currentValue }, "*");
+    });
+    safetyAddressAddNotice();
+}
+
+function  safetyAddressReadHash(
+    // Turns the part after # of the address back into the string returned to the app. null for the core module's #safety and #safety-closed
+    hash,  // location.hash (including #)
+)  // The string returned to the app, or null
+{
+    const  encoded = hash.replace(/^#/, "");
+    if (encoded.startsWith("safety")) {
+        return  null;
+    }
+    try {
+        return  decodeURIComponent(encoded);
+    } catch (error) {
+        return  encoded;
+    }
+}
+
+function  safetyAddressMakeHash(
+    // Turns the string passed by the app into the form written after # of the address. null for values that are not written (too long, starting with "safety")
+    value,  // The string passed by the app
+)  // A string starting with "#" ("" for an empty string), or null
+{
+    const  encoded = encodeURI(value).replace(/#/g, "%23");
+    if (encoded.length > safetyAddressMaximumLength  ||  encoded.startsWith("safety")) {
+        return  null;
+    }
+    return  (encoded === "") ? "" : "#" + encoded;
+}
+
+function  safetyAddressWriteHash(
+    // Replaces only the part after # of the address with history.replaceState(). false when the browser stops it, such as by a rate limit
+    hash,  // The return value of safetyAddressMakeHash
+)  // true if written
+{
+    try {
+
+        history.replaceState(history.state, "", location.pathname + location.search + hash);
+        return  true;
+    } catch (error) {
+        return  false;
+    }
+}
+
+function  safetyAddressAddNotice() {
+    // Adds the explanation of this add-on at the end of the notice (.safety-box). The language follows the lang of each notice
+    for (const  box of document.querySelectorAll(".safety-box")) {
+        const  texts = safetyAddressNoticeTexts[box.getAttribute("lang")]  ||  safetyAddressNoticeTexts["en"];
+        const  heading = document.createElement("p");
+        heading.className = "safety-heading";
+        heading.textContent = texts.heading;
+        const  list = document.createElement("ul");
+        list.className = "safety-list";
+        for (const  item of texts.items) {
+            const  line = document.createElement("li");
+            line.textContent = item;
+            list.append(line);
+        }
+
+        box.querySelector(".safety-footer").before(heading, list);
+    }
+}
+
+const  safetyAddressMaximumLength = 2000;  // The longest part after # (in URL form)
+const  safetyAddressNoticeTexts = {
+    "ja": {
+        "heading": "アドオン: アドレス",
+        "items": [
+            "このファイルは、アドレスのアドオンを使っています。アプリは、アドレスの # の後ろを読み書きできます（「アドレスや閲覧履歴への書き込み」を止める保証の例外です）",
+            "アドレスに書かれた値は、閲覧履歴とブックマークに残ります。閲覧履歴は、ブラウザーの同期（iPhone の Safari の iCloud など）で送られることがあります。何を書くかは、アプリのコードで決まります",
+            "人から受け取った URL で開くと、その URL の # の後ろの値がアプリに渡ります",
+            "表示の言語を切り替えると、# の後ろの値は消えます"
+        ]
+    },
+    "en": {
+        "heading": "Add-on: address",
+        "items": [
+            "This file uses the address add-on. The app can read and write the part after # of the address (an exception to the guarantee that blocks writing to the address and browsing history)",
+            "Values written to the address remain in the browsing history and bookmarks. The browsing history may be sent by browser sync (such as iCloud for Safari on iPhone). What is written is decided by the app code",
+            "Opening a URL received from someone passes the value after # in that URL to the app",
+            "Switching the display language removes the value after #"
+        ]
+    }
+};
+
+safetyAddressMain();  // Called after the constants above are defined
+</script>
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     Sandbako 3.0 add-on: address (body block) ends
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->

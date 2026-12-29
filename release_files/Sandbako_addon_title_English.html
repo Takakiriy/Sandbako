@@ -1,0 +1,101 @@
+<!-- AI-generated code -->
+<!-- The master of the Sandbako 3.0 add-on "tab title". Paste the block below (from "begins" to "ends") as is at the end of body of the page that uses it,
+     after the body block of the safety module (the core module). When also using other add-ons, place it next to their blocks (in any order).
+     The block has no file-specific parts, so do not rewrite it.
+     The add-on has an I18N edition, an English edition (_English), and a Japanese edition (_Japanese). Only the comment language differs. Use the edition of the same language as the template.
+     After pasting, fill in the CSP hashes with python3 safety_check.py __File__ --update-csp,
+     and check with python3 safety_check.py __File__ --master __CoreMaster__ --addon-master Sandbako_addon_title_English.html -->
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     Sandbako 3.0 add-on: tab title (body block) begins
+     [Why it is needed] The browser tab shows the title of the outermost document (the parent page), so changing document.title inside the iframe does not change the tab title.
+     This add-on sets the string passed by the app as the title of the parent page
+     [Hole opened] A string decided by the app goes outside the iframe (the tab title). The title remains in the browsing history and bookmarks, and may be sent by browser sync.
+     So write a "Tab title:" line in the app check items, stating what is used as the title and what is not included
+     [What the mechanism prevents]
+     - Requests from anything other than the app iframe are not accepted
+     - Invisible control and format characters (such as U+202E, which changes the display direction) are removed, line breaks and repeated spaces become one space, and the title is cut to 100 characters
+     [What the mechanism cannot prevent]
+     - The title remains in the browsing history, bookmarks, and where they are synced. Also, extensions with the "tabs" permission can read the title even without permission to read the page content.
+       State in the "Tab title:" line of the app check items that secret values are not included in the title
+     - A bad app can show a title that looks like another site. When the tab is opened, "Safety of this file" is visible in the top bar
+     [How the app uses it]
+     - Change:
+         parent.postMessage({ "safetyTitle": __Title__ }, "*");
+     - Restore: an empty string for __Title__ returns to the title at the time of opening the file (the title element in head)
+     - The title is also used in print headers and as the file name when saving as PDF
+     - Works the same in the self-loading method
+     - Example lines for the app check items ("File-specific: app check items" in the head block). safety_check.py reports NG if the "Tab title:" line is missing
+           Tab title: Only the first # heading of the Markdown body. Variable values are not included
+     Functions start with safetyTitle
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- Copyright (c) 2027 Takakiri
+     MIT License. The full license text is in the head block of the Sandbako core module in the same file. -->
+<script>
+function  safetyTitleMain() {
+    // In the parent page, sets the string from the app as the tab title. Does nothing inside the frame of the self-loading method (the app side)
+    if (window !== window.top) {
+        return;
+    }
+    const  originalTitle = document.title;
+    window.addEventListener("message", (event) => {
+        const  frame = document.querySelector(".safety-app-frame");
+        if (frame === null  ||  event.source !== frame.contentWindow  ||  event.data === null  ||  typeof event.data !== "object"  ||  typeof event.data.safetyTitle !== "string") {
+            return;
+        }
+
+        document.title = safetyTitleSanitize(event.data.safetyTitle)  ||  originalTitle;
+    });
+    safetyTitleAddNotice();
+}
+
+function  safetyTitleSanitize(
+    // Removes invisible characters from the title, turns line breaks and repeated spaces into one space, and cuts to 100 characters
+    rawTitle,  // The string passed by the app
+)  // The string used as the title. "" if no characters remain
+{
+    let  title = rawTitle.slice(0, 10000).replace(/\s+/g, " ");
+    title = title.replace(/[\u0000-\u001F\u007F-\u009F\u00AD\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, "");
+    return  Array.from(title.trim()).slice(0, 100).join("");
+}
+
+function  safetyTitleAddNotice() {
+    // Adds the explanation of this add-on at the end of the notice (.safety-box). The language follows the lang of each notice
+    for (const  box of document.querySelectorAll(".safety-box")) {
+        const  texts = safetyTitleNoticeTexts[box.getAttribute("lang")]  ||  safetyTitleNoticeTexts["en"];
+        const  heading = document.createElement("p");
+        heading.className = "safety-heading";
+        heading.textContent = texts.heading;
+        const  list = document.createElement("ul");
+        list.className = "safety-list";
+        for (const  item of texts.items) {
+            const  line = document.createElement("li");
+            line.textContent = item;
+            list.append(line);
+        }
+
+        box.querySelector(".safety-footer").before(heading, list);
+    }
+}
+
+const  safetyTitleNoticeTexts = {
+    "ja": {
+        "heading": "アドオン: タブの題名",
+        "items": [
+            "このファイルは、タブの題名のアドオンを使っています。アプリは、ブラウザーのタブの題名を変えられます。何を題名にするかは、アプリのコードで決まります",
+            "題名は、閲覧履歴とブックマークに残ります。これらは、ブラウザーの同期（iPhone の Safari の iCloud など）で送られることがあります。また、拡張機能の中には、ページの中身を読む許可が無くても題名を読めるものがあります"
+        ]
+    },
+    "en": {
+        "heading": "Add-on: tab title",
+        "items": [
+            "This file uses the tab title add-on. The app can change the title of the browser tab. What is used as the title is decided by the app code",
+            "The title remains in the browsing history and bookmarks, which may be sent by browser sync (such as iCloud for Safari on iPhone). Some extensions can also read the title even without permission to read the page content"
+        ]
+    }
+};
+
+safetyTitleMain();  // Called after the constants above are defined
+</script>
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     Sandbako 3.0 add-on: tab title (body block) ends
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->

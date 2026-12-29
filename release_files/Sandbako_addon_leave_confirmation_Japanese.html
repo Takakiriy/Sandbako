@@ -1,0 +1,109 @@
+<!-- AI-generated code -->
+<!-- Sandbako 3.0 のアドオン「離れるときの確認」のマスター。この下の塊（「ここから」から「ここまで」まで）を、使うページの body の最後、
+     安全性モジュール（コアモジュール）の body の塊の後にそのまま貼る。ほかのアドオンも使うときは、その塊と並べる（順は問わない）。
+     塊の中には「このファイル固有」の部分は無いので、書き換えない。
+     アドオンには、I18N 版、英語版（_English）、日本語版（_Japanese）がある。違いはコメントの言語だけ。テンプレートと同じ言語の版を使う。
+     貼った後は、python3 safety_check.py __File__ --update-csp で CSP のハッシュ値を入れ、
+     python3 safety_check.py __File__ --master __CoreMaster__ --addon-master Sandbako_addon_leave_confirmation_Japanese.html で確かめる。 -->
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     Sandbako 3.0 アドオン: 離れるときの確認（body の塊）ここから
+     【要る理由】アプリの iframe の sandbox に allow-modals が無いので、アプリの中の beforeunload では、ページを離れるときの確認が出ない。
+     このアドオンは、アプリが「確認が要る」と知らせている間、親のページの beforeunload で確認を出す
+     【開ける穴】アプリが、ページを離れるときにブラウザーの確認を出させられる。外へ値を出す経路は増えない。確認を出すかどうかはアプリが決めるが、
+     アプリのチェック項目に行は要らない（書いたときは safety_check.py が表示する。例: 離れるときの確認: 値が (メモリー) か (メモリー) (変更) のときだけ）
+     【仕組みで防ぐこと】
+     - アプリの iframe 以外からの知らせは受け付けない
+     - 確認の文は、ブラウザーが決めた文だけ。アプリは文を指定できない
+     - 確認が要らない間は、beforeunload を登録しない（戻る・進むのときのページの保存 bfcache を妨げない）
+     【仕組みで防げないこと】
+     - iPhone の Safari では、beforeunload が動かないので、確認は出ない（ドキュメント: Can I use と WebKit の Bug 219102）
+     - 確認は、使う人がページを操作した後でないと出ない（ブラウザーの決まり）
+     - 悪いアプリは、いつも確認を出させて、離れるのをうるさくできる。ブラウザーの確認で「離れる」を選べば、いつでも離れられる
+     【アプリから使う方法】
+     - 知らせる（__Needed__ は、確認が要るなら true、要らないなら false）:
+         parent.postMessage({ "safetyLeaveConfirmation": __Needed__ }, "*");
+     - 値が変わったときだけ知らせればよい。同じ値を何度知らせてもよい
+     - 表示の言語を切り替えるときも、ページを開き直すので、確認が出る
+     - 自分自身を読み込む方式でも同じように使える
+     class・id は safety-leave-confirmation で、関数は safetyLeaveConfirmation で始める
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- Copyright (c) 2027 Takakiri
+     MIT License. The full license text is in the head block of the Sandbako core module in the same file. -->
+<script>
+function  safetyLeaveConfirmationMain() {
+    // 親のページで、アプリが確認が要ると知らせている間だけ、beforeunload で確認を出す。自分自身を読み込む方式の枠の中（アプリの側）では何もしない
+    if (window !== window.top) {
+        return;
+    }
+    let  needed = false;
+    window.addEventListener("message", (event) => {
+        const  frame = document.querySelector(".safety-app-frame");
+        if (frame === null  ||  event.source !== frame.contentWindow  ||  event.data === null  ||  typeof event.data !== "object"  ||  typeof event.data.safetyLeaveConfirmation !== "boolean") {
+            return;
+        }
+        if (event.data.safetyLeaveConfirmation === needed) {
+            return;
+        }
+        needed = event.data.safetyLeaveConfirmation;
+
+        if (needed) {
+            window.addEventListener("beforeunload", safetyLeaveConfirmationAsk);
+        } else {
+            window.removeEventListener("beforeunload", safetyLeaveConfirmationAsk);
+        }
+    });
+    safetyLeaveConfirmationAddNotice();
+}
+
+function  safetyLeaveConfirmationAsk(
+    // beforeunload で、ブラウザーに確認を出させる
+    event,  // beforeunload のイベント
+)
+{
+    event.preventDefault();
+    event.returnValue = "";  // preventDefault() で確認が出ないブラウザーのため
+}
+
+function  safetyLeaveConfirmationAddNotice() {
+    // 説明の画面（.safety-box）の最後に、このアドオンの説明を足す。言語は、それぞれの説明の lang に合わせる
+    for (const  box of document.querySelectorAll(".safety-box")) {
+        const  texts = safetyLeaveConfirmationNoticeTexts[box.getAttribute("lang")]  ||  safetyLeaveConfirmationNoticeTexts["en"];
+        const  heading = document.createElement("p");
+        heading.className = "safety-heading";
+        heading.textContent = texts.heading;
+        const  list = document.createElement("ul");
+        list.className = "safety-list";
+        for (const  item of texts.items) {
+            const  line = document.createElement("li");
+            line.textContent = item;
+            list.append(line);
+        }
+
+        box.querySelector(".safety-footer").before(heading, list);
+    }
+}
+
+const  safetyLeaveConfirmationNoticeTexts = {
+    "ja": {
+        "heading": "アドオン: 離れるときの確認",
+        "items": [
+            "このファイルは、離れるときの確認のアドオンを使っています。アプリが確認が要ると知らせている間は、ページを閉じたり、ほかのページへ移ったり、表示の言語を切り替えたりするときに、ブラウザーが確認を出します",
+            "iPhone の Safari では、確認は出ません。ブラウザーが、この確認の仕組み（beforeunload）に対応していないためです",
+            "外へ値を出す経路は増えません"
+        ]
+    },
+    "en": {
+        "heading": "Add-on: leave confirmation",
+        "items": [
+            "This file uses the leave confirmation add-on. While the app says confirmation is needed, the browser asks for confirmation when you close the page, move to another page, or switch the display language",
+            "Safari on iPhone does not ask, because the browser does not support this confirmation mechanism (beforeunload)",
+            "No route for sending values outside is added"
+        ]
+    }
+};
+
+safetyLeaveConfirmationMain();  // 上の定数を定義した後で呼ぶ
+</script>
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     Sandbako 3.0 アドオン: 離れるときの確認（body の塊）ここまで
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
